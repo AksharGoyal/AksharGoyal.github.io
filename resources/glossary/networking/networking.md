@@ -33,6 +33,9 @@
 - **Same-Origin Policy** — browsers block JS from reading cross-origin responses. Origin = scheme + host + port.
   **Seen in:** `https://a.com` vs `http://a.com` vs `https://a.com:8443` — all three are different origins.
 
+- **`file://` vs a local HTTP server** — opening `index.html` by double-click loads it from `file://`, which has an opaque (`null`) origin. Browsers then block ES modules, `fetch()`, Web Workers and WebAssembly loading. A local server (`python3 -m http.server`) gives the page a real `http://localhost` origin, which matches how it behaves in production.
+  **Seen in:** the console error *"Access to script at 'file:///…' from origin 'null' has been blocked by CORS policy"* when a module script is opened from disk.
+
 - **CORS (Cross-Origin Resource Sharing)** — server opt-in to the above via `Access-Control-Allow-Origin`. Protects the **browser user**, not the server — `curl` ignores it entirely.
   **Seen in:** the console error every developer meets in week one: *"has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present."*
 
