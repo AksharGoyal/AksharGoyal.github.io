@@ -53,6 +53,9 @@ reuses the site's design tokens. The name, tagline and domain are read from
 npm run og
 ```
 
+Social sites cache preview images. After a deploy, refresh LinkedIn's copy with
+its Post Inspector.
+
 ## Deployment
 
 The "Deploy to GitHub Pages" workflow publishes only `index.html`, `css/` and

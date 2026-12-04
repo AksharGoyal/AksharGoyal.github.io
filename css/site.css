@@ -23,12 +23,24 @@
 
 body {
   margin: 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-base);
   font-weight: 400;
   line-height: 1.7;
   color: var(--color-text);
   background: var(--color-bg);
+}
+
+:where(
+  .sidebar h1,
+  .tagline,
+  h2,
+  .section-nav,
+  .chips,
+  .skill-groups dt,
+  .timeline .meta
+) {
+  font-family: var(--font-mono);
 }
 
 a {
@@ -46,7 +58,7 @@ h2 {
   font-weight: 600;
   letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
-  color: var(--color-muted);
+  color: var(--color-link);
 }
 
 main p {
@@ -378,7 +390,7 @@ footer p {
 .intro {
   max-width: 34ch;
   margin: 0;
-  color: var(--color-muted);
+  color: var(--color-text);
 }
 
 /* Glitch on the name: occasional bursts, or a fixed split in dark mode with reduced motion */
@@ -488,13 +500,14 @@ footer p {
   font-size: var(--text-sm);
   letter-spacing: var(--tracking-wide);
   text-decoration: none;
+  font-weight: 500;
   text-transform: uppercase;
-  color: var(--color-muted);
+  color: var(--color-text);
 }
 
 .section-nav a:hover,
 .section-nav a:focus-visible {
-  color: var(--color-text);
+  color: var(--color-link);
 }
 
 @media (min-width: 56rem) {
@@ -507,7 +520,7 @@ footer p {
     content: "";
     width: 2rem;
     height: var(--line-width);
-    background: var(--color-muted);
+    background: var(--color-text);
     transition:
       width 350ms cubic-bezier(0.22, 1, 0.36, 1),
       background-color 350ms ease;
@@ -516,7 +529,7 @@ footer p {
   .section-nav a:hover::before,
   .section-nav a:focus-visible::before {
     width: 4rem;
-    background: var(--color-text);
+    background: var(--color-link);
   }
 }
 
@@ -615,7 +628,7 @@ footer p {
 .skill-groups dt {
   margin-block-end: var(--space-2);
   font-size: var(--text-sm);
-  color: var(--color-muted);
+  color: var(--color-text);
 }
 
 .skill-groups dd {
@@ -647,7 +660,10 @@ footer p {
 .chips li {
   padding: var(--space-1) var(--space-3);
   font-size: var(--text-sm);
-  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  font-weight: 500;
+  color: var(--color-heading);
+  background: color-mix(in srgb, var(--color-link) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-link) 35%, transparent);
   border-radius: var(--radius-pill);
 }
 

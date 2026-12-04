@@ -1,21 +1,21 @@
 :root {
   color-scheme: light dark;
 
-  /* Colour (light: dawn) */
-  --color-bg: #fbe7d9;
-  --color-text: #14213d;
-  --color-heading: #14213d;
-  --color-muted: #46506b;
-  --color-link: #9a3412;
-  --color-accent: #2a6f97;
+  /* Colour (light: slate) */
+  --color-bg: #f1f5f9;
+  --color-text: #1e293b;
+  --color-heading: #0f172a;
+  --color-muted: #475569;
+  --color-link: #0f766e;
+  --color-accent: #0369a1;
   --color-timeline-meta: var(--color-text);
-  --glow-1: #f3a98b;
-  --glow-2: #9ec5e8;
-  --glow-3: #e3b5d9;
-  --glow-4: #a8dcc4;
-  --glow-5: #f2d28b;
-  --glow-6: #c3b1e8;
-  --glow-alpha: 0.26;
+  --glow-1: #99f6e4;
+  --glow-2: #bae6fd;
+  --glow-3: #c7d2fe;
+  --glow-4: #a5f3fc;
+  --glow-5: #cbd5e1;
+  --glow-6: #ddd6fe;
+  --glow-alpha: 0.35;
   --brand-linkedin: #0a66c2;
   --brand-github: #181717;
   --brand-twitter: #1d9bf0;
@@ -29,6 +29,8 @@
   --space-6: 3rem;
 
   /* Type */
+  --font-sans:
+    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   --font-mono:
     "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --text-sm: 0.8125rem;
@@ -51,20 +53,20 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    /* Colour (dark: dusk) */
-    --color-bg: #171a42;
-    --color-text: #cdd4ee;
-    --color-heading: #d8def4;
-    --color-muted: #aab5d8;
-    --color-link: #ffb38a;
-    --color-accent: #7fb7e6;
-    --glow-1: #8a3d2e;
-    --glow-2: #2f4fa8;
-    --glow-3: #5b3a9a;
-    --glow-4: #17595f;
-    --glow-5: #7d2a63;
-    --glow-6: #3a3f9e;
-    --glow-alpha: 0.45;
+    /* Colour (dark: slate + teal) */
+    --color-bg: #0b1324;
+    --color-text: #bcc6e0;
+    --color-heading: #e6f1ff;
+    --color-muted: #8892b0;
+    --color-link: #5eead4;
+    --color-accent: #7dd3fc;
+    --glow-1: #134e4a;
+    --glow-2: #1e3a8a;
+    --glow-3: #312e81;
+    --glow-4: #155e75;
+    --glow-5: #1e293b;
+    --glow-6: #3730a3;
+    --glow-alpha: 0.4;
     --brand-linkedin: #0a66c2;
     --brand-github: #f0f6fc;
     --brand-twitter: #4db5f5;

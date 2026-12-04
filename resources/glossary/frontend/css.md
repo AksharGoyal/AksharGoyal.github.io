@@ -47,3 +47,12 @@
 
 - **Hard `text-shadow`** — a `text-shadow` with zero blur (`2px 1px 0 colour`) draws a solid, offset copy of the text. Two of them in contrasting colours give a chromatic-aberration look without extra markup.
   **Seen in:** DevTools → Styles → toggle a heading's `text-shadow` on and off.
+
+- **`:where()`** — a selector list whose specificity is always zero. Use it to group defaults (for example, which elements use the monospace font) that any single class can still override without a specificity fight. Its twin `:is()` takes the specificity of its most specific argument instead.
+  **Seen in:** `:where(.sidebar h1, .tagline, h2, …) { font-family: var(--font-mono); }` in `css/site.css`.
+
+- **System font stack** — a `font-family` list that starts with `system-ui`, so each device uses its own interface font (San Francisco, Segoe UI, Roboto). It costs no download and looks native, but the exact typeface differs by platform.
+  **Seen in:** `--font-sans` in `css/tokens.css`.
+
+- **Visual hierarchy** — the order in which the eye reads a page, set by contrast, weight, size, colour and space. When every piece of text has the same colour and weight, nothing leads, and the page reads as flat or washed out even if each line passes contrast checks. Use the accent sparingly so that it still signals "look here".
+  **Seen in:** teal section headings and bright chips against softer body text on the portfolio.
