@@ -35,6 +35,12 @@ How data moves between browsers and servers: connections, HTTP messages, caching
 - **`server` and other response headers** — every response starts with a status line and headers about it: `server` names the software that answered, `content-length` the body size (`0` for a redirect), `location` the redirect target, `age` how long a cached copy has been stored. Each redirect hop is its own response with its own headers.
   **Seen in:** `curl -i`, and `curl -iL` following a short link.
 
+- **`curl` flags for checking an API** — `curl URL` sends a `GET` and prints the body. `-i` also prints the status line and headers, which is what you need for redirects. `-X POST -H 'Content-Type: application/json' -d '{...}'` sends JSON. `-s` hides the progress bar; `-o /dev/null` throws the body away; `-w '%{http_code} %{redirect_url} %{time_total}'` prints just the facts you want after the request. `curl` does not follow redirects unless you add `-L`, so you see the `302` itself.
+  **Seen in:** the smoke test after each deploy, for example `curl -s -o /dev/null -w '%{http_code} -> %{redirect_url}' URL/CODE`.
+
+- **Headers added by the platform in front of you** — a hosted app usually sits behind other servers, and each adds its own headers. `server: cloudflare`, `cf-ray` (a request ID ending in the data-centre code, such as `BOM` for Mumbai) and `cf-cache-status: DYNAMIC` (Cloudflare passed the request through without caching it) come from the CDN. `x-envoy-upstream-service-time: 2` comes from Envoy, a proxy that routes the request to your app, and says your app took 2 ms. So `server` names the front door, not your code: locally the same request says `server: uvicorn`.
+  **Seen in:** `curl -i https://shortlink-api.fastapicloud.dev/health`.
+
 - **`Content-Type` (MIME type)** — a response header naming the kind of data (`text/html`, `text/css`, `image/svg+xml`) so the browser knows how to treat it. A wrong type can make a stylesheet or font silently ignored.
   **Seen in:** the `types` map in `scripts/a11y.mjs`.
 
