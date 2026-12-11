@@ -1,5 +1,7 @@
 # SEO
 
+Helping search engines and link previews understand a page: metadata, canonical URLs and structured data.
+
 - **Open Graph (OG) tags** — `<meta property="og:title|description|image">` controlling link previews.
   **Seen in:** paste any URL into Slack — the card it renders comes from these. View-source any article's `<head>`.
 

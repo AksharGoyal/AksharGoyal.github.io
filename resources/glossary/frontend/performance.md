@@ -1,5 +1,7 @@
 # Performance
 
+How fast a page loads and responds: Core Web Vitals and the techniques that improve them.
+
 - **Core Web Vitals** — Google's user-centric performance metrics (LCP, INP, CLS). Also a search ranking signal.
   **Seen in:** Chrome DevTools → Lighthouse tab. Run it on your own site; run it on cnn.com for a horror show.
 
