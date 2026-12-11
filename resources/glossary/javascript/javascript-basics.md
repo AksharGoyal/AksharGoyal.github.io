@@ -1,5 +1,7 @@
 # JavaScript basics
 
+Modern JavaScript language features used in scripts and front-end code.
+
 - **ES modules (ESM) and `.mjs`** — the modern way to split JavaScript into files with `import` and `export`. A `.mjs` extension (or `"type": "module"` in `package.json`) tells Node to treat the file as a module instead of the older CommonJS `require()` style.
   **Seen in:** `scripts/a11y.mjs` starts with `import` lines; `package.json` has `"type": "module"`.
 

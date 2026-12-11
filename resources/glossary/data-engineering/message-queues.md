@@ -1,5 +1,7 @@
 # Message queues
 
+Passing work between services through a broker: delivery, acknowledgement, flow control and backlogs.
+
 - **Message queue** — a broker that holds messages from producers until consumers process them. It decouples the two sides so a slow consumer doesn't block a producer.
   **Seen in:** the RabbitMQ management UI, which lists queues with their ready and unacknowledged message counts.
 
