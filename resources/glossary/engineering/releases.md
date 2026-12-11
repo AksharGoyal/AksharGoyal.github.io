@@ -11,6 +11,9 @@ How versions are numbered, prepared, tagged, published and automated.
 - **Choosing the next version** — the largest change since the last release decides the bump: breaking → major, backwards-compatible feature → minor, fix → patch. Under `0.x`, projects commonly use the minor number for breaking changes until `1.0.0` declares the API stable. Keeping an `Unreleased` changelog section makes the decision a matter of reading it.
   **Seen in:** release checklists that start with "review the Unreleased section".
 
+- **Ship security fixes on their own** — when a live service has a security hole, release the fix as soon as it is deployed and verified, instead of waiting for the features planned for the same version. Bundling makes users wait for unrelated work and makes the release harder to review. Locking down an endpoint that used to be open breaks clients that relied on it, so under 0.x it is a minor bump (`0.3.0` → `0.4.0`).
+  **Seen in:** releasing the admin API key as `0.4.0` by itself, moving rate limiting to the next version.
+
 - **Package version vs API version** — they are different things. The package version (`2.3.1`) names a build of the code. The API version (`/v1`) names a contract with clients. One package release can serve several API versions, and a MAJOR package bump usually means a new API version.
   **Seen in:** a service whose docs list both `/v1` and `/v2` endpoints.
 
