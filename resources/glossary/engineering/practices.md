@@ -74,6 +74,9 @@ Principles and habits for writing code that stays simple, catching problems earl
 - **Review the staging area before committing** — a commit includes everything staged, including files staged earlier or by an editor. `git status` and `git diff --staged --stat` list exactly what will go in, and `git restore --staged <file>` removes a file from the commit without losing the change.
   **Seen in:** a commit whose message says "docs" but whose diff touches source files.
 
+- **Check the diff, not the title** — a PR title and commit message only claim what changed; the file list shows what did. Before merging, look at the PR's *Files changed* tab or run `git show --stat`, and match every claim in the title to a file. A title that promises a fix whose file was never staged ships nothing and misleads whoever reads the history.
+  **Seen in:** a merged PR titled "check pooled connections" that never included `main.py`, found afterwards and fixed in its own PR.
+
 - **Reusing a branch after a squash merge** — squashing creates a new commit on the target branch, so the original commits left on the source branch look like separate edits to the same lines, and the next PR conflicts. Start new work from the updated target branch; to recover, `git rebase --onto origin/main <last-merged-commit>` replays only the newer commits, followed by `git push --force-with-lease`.
   **Seen in:** a second PR from an already squash-merged branch showing "This branch has conflicts".
 
