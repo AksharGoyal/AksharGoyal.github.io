@@ -1,5 +1,7 @@
 # Browser support
 
+Making a site work across browsers and engines, and testing that it does.
+
 - **Baseline** — a label from the web platform project for features that work in all major current browsers ("widely available" after about 30 months). A feature marked "limited availability" is missing from some major browsers. Check it on MDN or webstatus.dev before relying on a feature.
   **Seen in:** the green or amber Baseline banner at the top of an MDN property page.
 

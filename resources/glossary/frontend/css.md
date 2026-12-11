@@ -1,5 +1,7 @@
 # CSS
 
+Styling pages: design tokens and custom properties, units, the cascade, layout and modern CSS features.
+
 - **Design tokens** — design decisions (colours, spacing, font sizes) stored as named values instead of repeated literals. In CSS they are implemented as custom properties, usually in one file such as `tokens.css`, so a redesign means editing values in one place.
   **Seen in:** GitHub's Primer, Material and Tailwind all publish their tokens. View the `:root` rule in DevTools on any of their sites.
 

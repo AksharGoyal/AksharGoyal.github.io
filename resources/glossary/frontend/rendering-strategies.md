@@ -1,5 +1,7 @@
 # Rendering strategies
 
+Where and when a page's HTML is built: on the client, on the server, at build time, or a mix.
+
 - **CSR (Client-Side Rendering)** — server sends near-empty HTML; JS builds the DOM in the browser.
   **Seen in:** any Create-React-App site. View-source shows `<div id="root"></div>` and nothing else. Try it on an older Jira or Figma page.
 
