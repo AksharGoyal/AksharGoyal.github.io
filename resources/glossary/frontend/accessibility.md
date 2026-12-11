@@ -1,5 +1,7 @@
 # Accessibility (a11y)
 
+Making pages usable by everyone, including keyboard and screen-reader users: semantic HTML, ARIA, focus, contrast and motion.
+
 - **Semantic HTML** — use elements for their meaning (`<nav>`, `<main>`, `<button>`, `<label>`). Free keyboard support, roles, focus behavior.
   **Seen in:** GOV.UK — the reference implementation. View-source is almost pure semantic HTML.
 

@@ -1,5 +1,7 @@
 # Reliable processing
 
+Patterns for processing messages and data correctly when things fail: delivery guarantees, retries, dead letters and backfills.
+
 - **At-most-once, at-least-once, exactly-once** — delivery guarantees. At-most-once may lose a message. At-least-once never loses one but may deliver it twice. True exactly-once is very hard across a network, so systems usually pair at-least-once delivery with idempotent handling to get an exactly-once effect.
   **Seen in:** the delivery and acknowledgement documentation of RabbitMQ and Kafka.
 
