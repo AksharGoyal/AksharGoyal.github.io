@@ -4,7 +4,7 @@ Short definitions of software and data engineering terms. Each entry has a defin
 
 ## Data engineering
 
-- [Databases](data-engineering/databases.md) — relational databases with Postgres as the example: constraints, transactions, migrations, roles and connection pools.
+- [Databases](data-engineering/databases.md) — relational databases with Postgres as the example: constraints, transactions, migrations, roles, connection pools and backups.
 - [Message queues](data-engineering/message-queues.md) — brokers, acknowledgements, prefetch, backpressure and backlogs.
 - [Reliable processing](data-engineering/reliable-processing.md) — delivery guarantees, retries, dead-letter queues, outboxes and backfills.
 - [Storage engines](data-engineering/storage-engines.md) — how databases lay data out: LSM trees, memtables, tombstones and MVCC.
@@ -46,7 +46,7 @@ Short definitions of software and data engineering terms. Each entry has a defin
 
 ## Security
 
-- [Auth and web security](security/auth-and-web-security.md) — authentication and authorization, common web attacks, and code and secret scanning.
+- [Auth and web security](security/auth-and-web-security.md) — authentication and authorization, common web attacks, handling secrets, and code and secret scanning.
 - [Dependencies and compliance](security/dependencies-and-compliance.md) — lockfiles, pinned tools, Dependabot, CVEs and SOC 2.
 
 ## Entry format

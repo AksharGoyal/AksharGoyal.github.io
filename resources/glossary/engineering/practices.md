@@ -35,6 +35,9 @@ Principles and habits for writing code that stays simple, catching problems earl
 - **A silent fallback is a hidden failure** — code that quietly switches to a weaker mode when something is missing ("no `DATABASE_URL`, so keep links in memory") keeps working while doing the wrong thing. Locally that is a convenience; in production it means data lost on every restart and no error to warn you. Let required settings fail at startup in production, and keep fallbacks for development only.
   **Seen in:** the app using in-memory storage whenever `DATABASE_URL` is unset, which is why the deploy sets that secret before the first deploy.
 
+- **Opt in to the risky mode, not out of it** — make the safe behaviour the default and require an explicit setting for the shortcut. "Use memory unless `APP_ENV=production`" fails silently when someone forgets the flag; "require a database unless `STORAGE=memory`" fails loudly at startup instead. The same idea as fail closed, and as tests that set their own fake key: whatever is fake or unsafe is switched on on purpose, where you can see it.
+  **Seen in:** the app refusing to start without `DATABASE_URL` unless `STORAGE=memory` is set for local development and tests.
+
 - **Bounded retries** — retry a rare transient failure a fixed number of times, then fail with a clear error. Unbounded retries turn a persistent fault into a hang or a resource drain. For network calls, add backoff and jitter between attempts.
   **Seen in:** regenerating a random identifier when it collides with an existing one.
 
@@ -112,3 +115,15 @@ Principles and habits for writing code that stays simple, catching problems earl
 
 - **Defense in depth** — enforce an important rule in more than one layer, so one layer's bug doesn't let bad data through. An API can validate a URL with Pydantic, and a database `CHECK` rejects it again. The cost is that the rule now lives in two places, so keep the two in step, ideally with a test.
   **Seen in:** shortlink-api checking URL and code rules in both `main.py` and the table definition. Its URL length limit once drifted apart: Pydantic's `HttpUrl` allows 2083 characters by default and the `CHECK` allows 2048, so URLs in between returned `500`. `UrlConstraints(max_length=MAX_URL_LENGTH)` brings them back in step.
+
+- **Monolith vs microservices** — a *monolith* is one program deployed as one unit; *microservices* split the work into separate programs that talk over the network, each deployed on its own. A monolith is the right start: one deploy, one log, function calls instead of network calls. Splitting pays off when separate teams need to ship separately or parts need very different scaling, and it costs network failures, versioned APIs between services and harder debugging. Like a restaurant kitchen: one kitchen with stations works fine until there are so many cooks that a second building makes sense.
+  **Seen in:** shortlink-api, a single FastAPI app on FastAPI Cloud.
+
+- **Modular monolith** — still one deployable program, but split *inside* into modules that each own one job and talk through small interfaces. "Monolithic" is a problem when everything lives in one tangled file, not when everything ships together. Split a module out when a file mixes jobs that change for different reasons, or when you scroll to find things.
+  **Seen in:** `main.py` (routes and startup) beside `repository.py` (storage), `ratelimit.py` (rate limiting), `auth.py` (admin key) and `codes.py` (short codes) (shortlink-api).
+
+- **Nested calls vs explaining variables** — `repo.hit(client_key(request), window_start(now))` is a *nested call* (function composition): inner calls run first and their results are passed straight in. Giving each result a name on its own line (`key = client_key(request)`) is called an *explaining variable*; the refactorings that switch between the two are *inline variable* and *extract variable*. Nesting reads well when each inner call is short and its name already says what it returns; named lines read better when the expression is long, a value is used twice, or you want to inspect it in a debugger or a traceback. Like a recipe: "add the chopped onions" vs "chop the onions. Add them." Both are fine; pick what reads more clearly.
+  **Seen in:** the `rate_limit` dependency in `main.py` (shortlink-api).
+
+- **Formatters check code inside docs too** — ruff also formats Python code blocks inside Markdown files, so a docs-only change can fail the format check. A pre-commit hook limited to `types: [python]` never looks at `.md` files and lets it through; CI's `ruff format --check` runs on everything and catches it. Give the hook the same reach as CI (`types_or: [python, markdown]`) so the failure shows up on your machine first.
+  **Seen in:** glossary code examples with hand-aligned comments failing `Lint / lint` on a Markdown-only PR (shortlink-api).

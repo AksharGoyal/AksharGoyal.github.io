@@ -91,3 +91,15 @@ Running automated checks and deploys on GitHub: what CI is, how a workflow is bu
 
 - **Why a fixing hook still fails the commit** — when a pre-commit hook changes a file (ruff reformatting it), pre-commit stops the commit on purpose: the fixed version is not what you staged, so you look at it, `git add` it and commit again. Auto-staging the fix is possible with a custom hook but risky, because it can also stage unrelated unstaged edits in the same file. Format on save in the editor avoids the failed commit in the first place.
   **Seen in:** `ruff format` reporting "files were modified by this hook".
+
+- **Default variables (`GITHUB_REF_NAME`, `GITHUB_SHA`)** — GitHub sets these on the machine before each step runs, so a script can ask what it is running for: `GITHUB_REF_NAME` is the branch or tag name, `GITHUB_SHA` the commit. You won't find them defined in the repository. Like a delivery slip already filled in when the parcel reaches you.
+  **Seen in:** `deploy.yml`, where `${GITHUB_REF_NAME#v}` turns the tag `v0.10.0` into the version `0.10.0` (shortlink-api).
+
+- **`pipefail`** — in `a | b`, the shell normally reports only whether `b` worked, so a failed dump piped into a working encryption step would look like a successful backup. With `pipefail` the whole line fails if any part does. Like a relay team that's disqualified when any runner drops the baton, not just the last one.
+  **Seen in:** `shell: bash` in `backup.yml`; GitHub turns `pipefail` on only when the shell is named explicitly (shortlink-api).
+
+- **Dependency cache** — CI keeps the downloaded packages between runs, so it doesn't fetch them from the internet every time. Only runs on `main` save it; pull requests reuse main's copy without uploading their own, which once took 104 seconds for a 7-second lint. Like a shared pantry that only the head chef restocks.
+  **Seen in:** `save-cache: ${{ github.ref == 'refs/heads/main' }}` in `lint.yml` and `test.yml` (shortlink-api).
+
+- **Re-runnable jobs** — a job should give the same result when run twice, so a retry or a rollback doesn't fail just because the first run already did its work. The release job checks whether the release exists before creating it. The same idea as idempotency in the API.
+  **Seen in:** the release job in `deploy.yml` (shortlink-api).
