@@ -34,7 +34,7 @@ Short definitions of software and data engineering terms. Each entry has a defin
 
 ## JavaScript
 
-- [JavaScript basics](javascript/javascript-basics.md) — modules, promises and async, destructuring, and other modern language features.
+- [JavaScript basics](javascript/javascript-basics.md) — modules, promises and async, calling APIs, forms, and other modern language features.
 
 ## Networking
 

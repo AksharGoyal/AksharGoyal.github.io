@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - index.html
+      - tools/**
+      - js/**
       - css/**
       - assets/**
       - .github/workflows/deploy-pages.yml
@@ -28,7 +30,7 @@ jobs:
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - run: |
           mkdir _site
-          cp -r index.html css assets _site/
+          cp -r index.html tools js css assets _site/
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: _site

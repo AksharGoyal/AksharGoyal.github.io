@@ -28,6 +28,7 @@ jobs:
       - run: npm run format:check
       - run: npm run lint:html
       - run: npm run lint:css
+      - run: npm run lint:js
 
   accessibility:
     runs-on: ubuntu-latest

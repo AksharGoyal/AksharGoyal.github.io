@@ -40,3 +40,15 @@ Modern JavaScript language features used in scripts and front-end code.
 
 - **`flatMap`** — `map` followed by flattening one level. Use it when each item turns into several items and you want one flat list, not a list of lists.
   **Seen in:** building every viewport and colour-scheme pair for `a11y.mjs`.
+
+- **`fetch`** — the browser's built-in way for a script to call an API, like `requests` in Python. It returns a promise of a response. It fails only when no answer arrives (no network, or blocked by CORS); a `404` or `500` still counts as an answer, so check `response.ok`. Like posting a letter: "no" is still a reply, and only a lost letter is a failure.
+  **Seen in:** `createLink` in `js/shortlink.js`.
+
+- **`preventDefault()` and `FormData`** — submitting a form normally loads a new page. `event.preventDefault()` stops that so a script can handle it instead, and `new FormData(form)` collects the fields by their `name`.
+  **Seen in:** the submit handler in `js/shortlink.js`.
+
+- **`textContent` vs `innerHTML`** — `textContent` puts text on the page exactly as written; `innerHTML` treats it as HTML, so text from a stranger could add a script and run it (XSS). Use `textContent` unless you wrote the HTML yourself. Like reading a note aloud rather than doing whatever it says.
+  **Seen in:** `showLink` in `js/shortlink.js`.
+
+- **Clipboard API** — `navigator.clipboard.writeText(text)` copies text for the visitor. It only works on HTTPS or `localhost`, usually only right after a click, and the browser may refuse, so handle the failure.
+  **Seen in:** the Copy button in `js/shortlink.js`.

@@ -8,15 +8,19 @@
   "scripts": {
     "serve": "python3 -m http.server 8000",
     "format": "prettier --write .",
-    "format:check": "prettier --check index.html css scripts package.json",
-    "lint:html": "html-validate index.html",
+    "format:check": "prettier --check index.html tools js css scripts package.json eslint.config.js",
+    "lint:html": "html-validate index.html tools",
     "lint:css": "stylelint \"css/*.css\"",
+    "lint:js": "eslint js scripts",
     "a11y": "node scripts/a11y.mjs",
     "og": "node scripts/og-image.mjs",
-    "check": "npm run format:check && npm run lint:html && npm run lint:css"
+    "check": "npm run format:check && npm run lint:html && npm run lint:css && npm run lint:js"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
     "html-validate": "11.29.0",
     "playwright": "1.66.0",
     "prettier": "3.10.3",

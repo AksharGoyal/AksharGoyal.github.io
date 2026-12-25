@@ -8,6 +8,7 @@ const root = process.cwd();
 const types = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
   ".svg": "image/svg+xml",
   ".woff2": "font/woff2",
 };
@@ -28,7 +29,7 @@ const engines = [chromium, firefox, webkit];
 const schemes = ["light", "dark"];
 
 const server = createServer(async (req, res) => {
-  const path = req.url === "/" ? "/index.html" : req.url.split("?")[0];
+  const path = req.url.split("?")[0].replace(/\/$/, "/index.html");
   try {
     const file = resolve(root, "." + path);
     if (!file.startsWith(root + sep)) return res.writeHead(403).end();
@@ -44,16 +45,17 @@ const server = createServer(async (req, res) => {
 await new Promise((ready) => server.listen(0, ready));
 const { port } = server.address();
 
-const url = `http://localhost:${port}/`;
+const origin = `http://localhost:${port}`;
+const pages = ["/", "/tools/shortlink/"];
 
-async function audit(browser, label, size, colorScheme) {
+async function audit(browser, label, path, size, colorScheme) {
   const context = await browser.newContext({
     viewport: size,
     colorScheme,
     reducedMotion: "reduce",
   });
   const page = await context.newPage();
-  const response = await page.goto(url);
+  const response = await page.goto(origin + path);
   if (!response?.ok()) {
     throw new Error(`${label}: page failed to load (${response?.status()})`);
   }
@@ -79,7 +81,9 @@ async function audit(browser, label, size, colorScheme) {
 }
 
 const runs = viewports.flatMap(({ name, ...size }) =>
-  schemes.map((colorScheme) => ({ name, size, colorScheme })),
+  schemes.flatMap((colorScheme) =>
+    pages.map((path) => ({ name, size, colorScheme, path })),
+  ),
 );
 
 let violationCount = 0;
@@ -87,9 +91,9 @@ let violationCount = 0;
 for (const engine of engines) {
   const browser = await engine.launch();
   try {
-    for (const { name, size, colorScheme } of runs) {
-      const label = `${engine.name()} ${name} ${colorScheme}`;
-      const violations = await audit(browser, label, size, colorScheme);
+    for (const { name, size, colorScheme, path } of runs) {
+      const label = `${engine.name()} ${name} ${colorScheme} ${path}`;
+      const violations = await audit(browser, label, path, size, colorScheme);
       violationCount += violations.length;
     }
   } finally {

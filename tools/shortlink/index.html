@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- Document basics -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Shorten a link - Akshar Goyal</title>
+    <meta
+      name="description"
+      content="Turn a long link into a short one that expires after 1, 7 or 30 days. Free, with no sign-up."
+    />
+    <link
+      rel="canonical"
+      href="https://akshargoyal.github.io/tools/shortlink/"
+    />
+
+    <!-- Link previews -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Shorten a link" />
+    <meta
+      property="og:description"
+      content="Turn a long link into a short one that expires after 1, 7 or 30 days."
+    />
+    <meta
+      property="og:url"
+      content="https://akshargoyal.github.io/tools/shortlink/"
+    />
+    <meta
+      property="og:image"
+      content="https://akshargoyal.github.io/assets/og-image.jpg"
+    />
+
+    <!-- Icon and browser theme -->
+    <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
+    <meta name="color-scheme" content="light dark" />
+
+    <!-- Styles and script -->
+    <link rel="stylesheet" href="../../css/tokens.css" />
+    <link rel="stylesheet" href="../../css/site.css" />
+    <link rel="stylesheet" href="../../css/tools.css" />
+    <script type="module" src="../../js/shortlink.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="glow" aria-hidden="true">
+      <span></span>
+      <span></span>
+      <span></span>
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+
+    <div class="tool">
+      <header>
+        <a href="../../">← Akshar Goyal</a>
+      </header>
+
+      <main id="main">
+        <h1>Shorten a link</h1>
+        <p>
+          Paste a long link and get a short one. It stops working when it
+          expires.
+        </p>
+
+        <noscript>
+          <p>
+            This tool needs JavaScript, which is turned off in your browser.
+          </p>
+        </noscript>
+
+        <!-- The script turns the button on, so the form can't be sent without it -->
+        <form id="shorten-form">
+          <label for="url">Long link</label>
+          <input
+            id="url"
+            name="url"
+            type="url"
+            placeholder="https://example.com/a/long/path"
+            maxlength="2048"
+            autocomplete="off"
+            required
+          />
+
+          <fieldset>
+            <legend>Expires after</legend>
+            <label><input type="radio" name="days" value="1" /> 1 day</label>
+            <label
+              ><input type="radio" name="days" value="7" checked /> 7
+              days</label
+            >
+            <label><input type="radio" name="days" value="30" /> 30 days</label>
+          </fieldset>
+
+          <button type="submit" disabled>Shorten</button>
+        </form>
+
+        <p id="message" role="status"></p>
+
+        <div id="result" class="result" hidden>
+          <p class="result-link">
+            <a id="short-link" href="../../" target="_blank" rel="noopener"
+              >Short link</a
+            >
+            <button id="copy" type="button">Copy</button>
+          </p>
+          <p id="expiry"></p>
+        </div>
+      </main>
+
+      <footer>
+        <p>
+          Anyone can create links here.
+          <a
+            href="https://github.com/AksharGoyal/shortlink-api/issues/new?title=Report%20a%20short%20link"
+            target="_blank"
+            rel="noopener"
+            >Report a bad one</a
+          >
+          or see the
+          <a
+            href="https://github.com/AksharGoyal/shortlink-api"
+            target="_blank"
+            rel="noopener"
+            >source of the API</a
+          >
+          behind it.
+        </p>
+      </footer>
+    </div>
+  </body>
+</html>
