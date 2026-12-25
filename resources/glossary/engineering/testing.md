@@ -143,3 +143,52 @@ Writing tests that can actually catch mistakes: habits, reliable test runs, API 
 
 - **Cartesian product** — every combination of items from several lists, so 2 viewports × 2 colour schemes gives 4 runs. A test matrix is a cartesian product written as data.
   **Seen in:** the viewport, colour-scheme and browser runs in `a11y.mjs`.
+
+- **Warnings as errors** — a warning is a library saying "this works, but something's wrong". Left alone, it scrolls past in test output and nobody reads it. Setting pytest's `filterwarnings = ["error"]` makes any warning fail the test, so it gets fixed while it's fresh. Like a smoke alarm that stops you rather than one you learn to ignore.
+  **Seen in:** `[tool.pytest.ini_options]` in `pyproject.toml`, added after a duplicate operation ID warning went unnoticed through the 0.6.0 release (shortlink-api).
+
+- **Duplicate test name** — pytest finds tests by name (`test_*`). Two functions with the same name in one file means the second silently replaces the first, so one test never runs. Ruff flags it as `F811`.
+  **Seen in:** `uv run ruff check`; `uv run pytest -v` lists what actually ran (shortlink-api).
+
+- **`TestClient`** — FastAPI's pretend browser. It turns `client.get("/health")` into the same description of a request that a real server would hand to the app, calls the app directly as a function, and packs the answer into a `response`. No server, port or network is involved, so tests are fast. Using it in a `with` block also runs the app's startup and shutdown code. Like testing a restaurant kitchen by passing orders through the hatch, without opening the dining room.
+  **Seen in:** the `client` fixture in `tests/conftest.py` (shortlink-api).
+
+- **Documentation IP addresses** — address ranges reserved for examples and tests; they never belong to a real machine, the way `555` phone numbers in films never ring anyone. Using them means a test can't accidentally point at, or expose, a real person's address.
+
+  | Range | Kind |
+  |---|---|
+  | `192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24` | IPv4 (RFC 5737) |
+  | `2001:db8::/32` | IPv6 (RFC 3849) |
+
+  `example.com` is the same idea for domain names.
+  **Seen in:** `tests/test_ratelimit.py` (`198.51.100.1`, `203.0.113.7`, `2001:db8:1:2::aaaa`) (shortlink-api).
+
+- **Building a request by hand (ASGI scope)** — a function that only reads a request's headers or client address doesn't need a server or `TestClient`: build a `Request` from a small dict, the *scope*, which is the raw description an ASGI server hands to the app. Header names and values are bytes. Like testing a letter-sorting rule by writing an envelope yourself instead of waiting for the post.
+
+  ```python
+  Request(
+      {
+          "type": "http",
+          "headers": [(b"cf-connecting-ip", b"203.0.113.7")],
+          "client": ("198.51.100.1", 1234),
+      }
+  )
+  ```
+
+  **Seen in:** `make_request` in `tests/test_ratelimit.py` (shortlink-api).
+
+- **Injecting the clock** — code that reads the current time directly (`datetime.now()`) can only be tested by waiting, so a "resets after a minute" test would `sleep(60)` and slow the suite forever. Make "now" a dependency instead, and let tests replace it with fixed times: "a minute later" is then just a different value, and the test takes milliseconds. Like rehearsing a play with the clock hands set by the stage crew instead of waiting for the real hour.
+
+  ```python
+  def rate_limit(
+      request: Request, repo: Repo, now: Annotated[datetime, Depends(utc_now)]
+  ) -> None: ...
+
+
+  app.dependency_overrides[utc_now] = lambda: T0  # in a test: time stands still at T0
+  ```
+
+  **Seen in:** `freeze_time()` in `tests/test_links.py`; `utc_now` in `ratelimit.py` (shortlink-api).
+
+- **Testing a migration on existing rows** — a test can go back in time: downgrade to the revision before a migration, insert a row the old way, upgrade, then check what happened to that row. That proves the migration handles data that was already there, which an empty test database never shows. Like checking that a renovation didn't damage the furniture: you need furniture in the room first.
+  **Seen in:** `test_existing_links_expire_7_days_after_migration` in `tests/test_migrations.py` (shortlink-api).

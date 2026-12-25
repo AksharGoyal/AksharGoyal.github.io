@@ -38,8 +38,14 @@ How data moves between browsers and servers: connections, HTTP messages, caching
 - **`curl` flags for checking an API** — `curl URL` sends a `GET` and prints the body. `-i` also prints the status line and headers, which is what you need for redirects. `-X POST -H 'Content-Type: application/json' -d '{...}'` sends JSON. `-s` hides the progress bar; `-o /dev/null` throws the body away; `-w '%{http_code} %{redirect_url} %{time_total}'` prints just the facts you want after the request. `curl` does not follow redirects unless you add `-L`, so you see the `302` itself.
   **Seen in:** the smoke test after each deploy, for example `curl -s -o /dev/null -w '%{http_code} -> %{redirect_url}' URL/CODE`.
 
+- **Reverse proxy (Envoy)** — a server that sits in front of your app, receives every request first, and forwards it to a running copy of the app, like a receptionist passing calls to whichever desk is free. Platforms use one to route traffic, spread load across replicas and add headers. Envoy is a widely used open-source reverse proxy; Nginx and Traefik are others. Your app never talks to visitors directly, only to the proxy.
+  **Seen in:** the `x-envoy-upstream-service-time` header on responses from FastAPI Cloud, which is Envoy reporting how long the app took.
+
 - **Headers added by the platform in front of you** — a hosted app usually sits behind other servers, and each adds its own headers. `server: cloudflare`, `cf-ray` (a request ID ending in the data-centre code, such as `BOM` for Mumbai) and `cf-cache-status: DYNAMIC` (Cloudflare passed the request through without caching it) come from the CDN. `x-envoy-upstream-service-time: 2` comes from Envoy, a proxy that routes the request to your app, and says your app took 2 ms. So `server` names the front door, not your code: locally the same request says `server: uvicorn`.
   **Seen in:** `curl -i https://shortlink-api.fastapicloud.dev/health`.
+
+- **Client IP behind a proxy** — when a CDN or load balancer sits in front of the app, the connection the app sees comes from the proxy, so every visitor appears to have the same address. The proxy passes the real address in a header (`X-Forwarded-For`, or `CF-Connecting-IP` from Cloudflare). Trust that header only when your platform's proxy sets it: a client talking to the app directly could write any value into it and dodge per-IP limits.
+  **Seen in:** choosing which address to rate-limit by on FastAPI Cloud.
 
 - **`Content-Type` (MIME type)** — a response header naming the kind of data (`text/html`, `text/css`, `image/svg+xml`) so the browser knows how to treat it. A wrong type can make a stylesheet or font silently ignored.
   **Seen in:** the `types` map in `scripts/a11y.mjs`.
@@ -100,3 +106,6 @@ How data moves between browsers and servers: connections, HTTP messages, caching
 
 - **WebSocket vs SSE (Server-Sent Events) vs polling** — bidirectional persistent connection / one-way server→client stream / repeated requests.
   **Seen in:** DevTools Network → "WS" filter. Open Slack or Discord and watch frames stream live.
+
+- **Origin** — the scheme, host and port of a page, such as `https://akshargoyal.github.io`. No path and no trailing slash. If any of the three differ, it's a different origin: `http://localhost:8000` and `http://localhost:8001` are strangers to each other.
+  **Seen in:** the `Origin` header browsers add to requests from a page on another site (shortlink-api).

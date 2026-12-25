@@ -71,8 +71,8 @@ How HTTP APIs are shaped: URLs and routing, validation, status codes, list respo
 - **API versioning** — a way to change an API without breaking existing clients. Common choices are in the path (`/v1/users`), in a header, or in a query parameter. Path versions are easy to see and cache, but they tie the version to the URL. Header versions keep URLs stable but are easy to forget.
   **Seen in:** public APIs such as GitHub (`X-GitHub-Api-Version` header) and Stripe (dated versions).
 
-- **Rate limiting** — capping how many requests a client may make in a time window, to protect the service from overload and abuse. A rejected request returns `429 Too Many Requests`, often with a `Retry-After` header.
-  **Seen in:** the `X-RateLimit-*` response headers on the GitHub API.
+- **Rate limiting** — capping how many requests one client may make in a time window, to protect the service from overload and abuse. A rejected request gets `429 Too Many Requests` with a `Retry-After` header saying how many seconds to wait. Limit what is costly or abusable, not only what is slow: a request that writes permanent rows (storage grows forever, spam links) matters more than a fast lookup, and limiting a popular redirect would punish the people clicking it.
+  **Seen in:** the limit on `POST /v1/links` in shortlink-api; the `X-RateLimit-*` response headers on the GitHub API.
 
 - **Idempotency** — doing an operation once or many times leaves the system in the same state. `PUT` and `DELETE` are idempotent by definition of HTTP. `POST` is not, so a retried "create payment" can charge twice. Networks drop replies, so clients retry, so servers must expect repeats.
   **Seen in:** the HTTP method semantics in the MDN HTTP reference.
@@ -89,7 +89,7 @@ How HTTP APIs are shaped: URLs and routing, validation, status codes, list respo
 - **Optimistic locking** — let everyone read freely, then reject a write if the row changed since it was read, usually by comparing a version number. It avoids holding locks, and the loser retries. Pessimistic locking blocks others up front instead.
   **Seen in:** an `ETag` plus `If-Match` request header.
 
-- **In-memory store** — application data held in a data structure inside the running process instead of a database. Fast and setup-free, but lost on restart and not shared between processes, so it suits prototypes and tests.
+- **In-memory store** — application data held in a data structure inside the running process instead of a database. Fast and setup-free, but lost on restart and not shared between processes: behind a load balancer with several replicas, data written to one is missing on the others. It suits prototypes and tests, never production.
   **Seen in:** a module-level `dict` standing in for a database.
 
 - **Repository pattern** — hide storage behind an interface such as `save(order)` and `find(id)`, so business code doesn't know whether it talks to Postgres, SQLite or a dictionary. It makes testing easy, but adds a layer that small apps may not need.
@@ -103,3 +103,52 @@ How HTTP APIs are shaped: URLs and routing, validation, status codes, list respo
 
 - **Provider function** — a function whose only job is to hand out a dependency, such as `get_repo()`. `Depends` needs something it can call, tests replace it through `dependency_overrides`, and it is where per-request setup goes (opening and closing a database connection) without the routes changing.
   **Seen in:** `get_repo` in shortlink-api's `main.py`.
+
+- **`APIRouter`** — a group of routes defined together and attached to the app in one line, optionally under a shared prefix. `APIRouter(prefix="/v1")` makes every route in it start with `/v1`, so the prefix is written once. `app.include_router` copies the routes that exist *at that moment*, so call it after defining them; a route added later is silently missing. Like a Flask blueprint.
+  **Seen in:** the `/v1` routes in `main.py` (shortlink-api).
+
+- **Middleware** — code wrapped around every route, which sees each request on the way in and each response on the way out. It suits rules that apply everywhere, so no route has to remember them. Like airport security: every passenger passes through it, whatever their gate.
+  **Seen in:** `CORSMiddleware` in `main.py` (shortlink-api).
+
+- **Documented error responses** — the published contract should list how a request can fail, not only what success looks like, so people and client generators can handle errors without triggering them first. The documented format has to match what's really sent: FastAPI's `model=` shortcut would label these errors `application/json`, while the API sends `application/problem+json`. Like a medicine leaflet that lists the side effects, not just the benefits.
+  **Seen in:** `error_docs` in `main.py`, passed to each route as `responses=` (shortlink-api).
+
+- **Additive change** — adding a field to a response doesn't break existing clients, because they ignore fields they don't know; renaming or removing one does, and needs a new API version. Like adding a column to a table: queries that name their columns keep working.
+  **Seen in:** `expires_at` joining the `GET /v1/links` items without leaving `/v1` (shortlink-api).
+
+- **Operation ID** — each endpoint's unique name in the OpenAPI schema, such as `health_check_health_get`. Tools that generate client code from the schema turn each one into a function name, so two endpoints sharing an ID would mean two functions with the same name. Like two houses on one street with the same number: the post can't be delivered.
+  **Seen in:** `/health` getting separate `@app.get` and `@app.head` decorators, with `HEAD` left out of the docs (shortlink-api).
+
+- **`410 Gone`** — "this existed, but it's gone for good". Different from `404`, which says "never heard of it". A library telling you "that book was withdrawn" instead of "we never had it": the reader knows not to keep looking. Once the expired row is deleted, the server no longer remembers it, and the answer falls back to `404`.
+  **Seen in:** `GET /{code}` for a link past its `expires_at` (0.6.0) (shortlink-api).
+
+- **Grace period** — keeping something for a while after it stops working, before deleting it for good. Expired links stay in the table for 30 days, so visitors get a clear `410` instead of a confusing `404`. Like a shop that keeps a "we've moved" sign on the door for a month before taking it down.
+  **Seen in:** `PURGE_AFTER = timedelta(days=30)` and `repo.purge_expired(now - PURGE_AFTER)` in `create_link` (shortlink-api).
+
+- **`HEAD` requests and `405 Method Not Allowed`** — `HEAD` asks for a response's status and headers without the body: a cheap "are you there?". Uptime checkers and status badges often use it. A FastAPI route declared with `@app.get` answers only `GET`, so `HEAD /health` returns `405 Method Not Allowed` and the checker reports the service as down even though it is up. Either point the checker at a route that answers `HEAD`, or declare the route with `@app.api_route("/health", methods=["GET", "HEAD"])`. Like ringing a doorbell to check someone's home: a house that only answers knocks looks empty.
+  **Seen in:** the shields.io `api` badge reading "down" for `/health` (`curl -I` gave `405`) and "up" for `/docs` (shortlink-api).
+
+- **Problem Details (RFC 9457)** — a standard shape for error responses, so every error looks the same and tools already understand it. The body has `type` (a link describing the kind of problem, or `about:blank` for "just the HTTP status"), `title` (the status's name, like "Gone"), `status` (the number again, for clients that only keep the body) and `detail` (what went wrong this time); the `content-type` is `application/problem+json`. Extra fields are allowed, such as `errors` listing which input fields were wrong. Like a standard incident form: whoever reads it knows where to look.
+
+  ```json
+  {"type": "about:blank", "title": "Gone", "status": 410, "detail": "Link expired"}
+  ```
+
+  **Seen in:** every error response in shortlink-api from 0.8.0 on.
+
+- **Exception handler** — a function FastAPI calls when a request raises a given kind of error, to turn it into a response. One handler for `HTTPException` and one for validation errors change the shape of every error in the app, instead of every route formatting its own. Like a single complaints desk that answers all customers the same way.
+  **Seen in:** the Problem Details handlers in `main.py` (shortlink-api).
+
+- **Reject impossible input early** — if a value can't possibly be valid, answer straight away instead of asking the database. Every short code is exactly 6 letters or digits, so `/favicon.ico` or `/wp-admin`, which browsers and bots request all day, get a `404` without a query. Like a bouncer turning away someone with no ticket before checking the guest list.
+  **Seen in:** `is_valid_code` in `codes.py`, used by the redirect route (shortlink-api).
+
+- **Fixed window vs sliding window vs token bucket** — three ways to count "10 per minute".
+
+  | Algorithm | Counts | Good | Bad |
+  |---|---|---|---|
+  | Fixed window | requests per calendar minute (`10:00:00–10:00:59`) | one row per client per minute, one upsert | a burst at the boundary: 10 at `10:00:59` and 10 at `10:01:00` is 20 in two seconds |
+  | Sliding window | requests in the last 60 seconds, from now | no boundary burst | stores each request's time, or estimates from two windows |
+  | Token bucket | a bucket refilled at a steady rate; each request takes a token | allows short bursts, smooth average | more state and maths |
+
+  Like a gym that resets its "10 visits" counter on the 1st of each month (fixed), counts your last 30 days (sliding), or gives you a pass that refills one visit every 3 days (bucket). Fixed window is the simplest and is enough when the boundary burst is acceptable.
+  **Seen in:** shortlink-api's fixed one-minute windows; `retry_after` rounding up to the next whole second, so a client never retries too early.
