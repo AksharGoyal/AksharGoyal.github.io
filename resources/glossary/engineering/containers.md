@@ -31,3 +31,28 @@ Running services such as Postgres in Docker for local development.
 
 - **Docker vs Podman** — both run the same images and `compose.yaml`. Docker Desktop is the most documented and has a GUI, but needs a paid plan at companies with more than 250 employees; Podman is free, runs without a background daemon and is rootless by default.
   **Seen in:** choosing a container runtime on a work laptop.
+
+- **Network service (macOS)** — each way a Mac can connect is a separate *network service* with its own settings, including DNS: `Wi-Fi`, `Ethernet`, a phone tethered by cable, a VPN like `Tailscale`, and `Thunderbolt Bridge`, which networks two Macs joined directly by a Thunderbolt or USB-C cable (used by Migration Assistant to copy files fast). A service only matters while it is connected, so a DNS setting on `Wi-Fi` doesn't need copying to a Thunderbolt Bridge you never use. Like separate doors into a house, each with its own lock.
+  **Seen in:** `networksetup -listallnetworkservices`; an asterisk marks a disabled service (shortlink-api).
+
+- **Where your DNS server comes from, and fixing it for good** — when you join a network, the router tells your computer which DNS server to use, and by default that is usually your internet provider's. Modern networks often hand out two, one for IPv4 and one for IPv6, and macOS tries the IPv6 one first. If that provider's DNS refuses or blocks a name, every program on your computer fails to find it. Like a hotel phone book with pages torn out: you can bring your own, ask the front desk for a better one, or have yours delivered in a sealed envelope.
+
+  | Fix | Covers | Watch out |
+  |---|---|---|
+  | **Set DNS on your computer** (macOS command below) | this computer on every Wi-Fi network; survives reboots | a hotel or café login page may not appear, and a few networks block outside DNS: switch it off there for a moment (`empty`) |
+  | **Set DNS on the router** (its admin page) | every device at home | some provider routers lock this setting |
+  | **Encrypted DNS** (DNS over HTTPS, as a macOS profile or an app) | any network; the provider can't read or rewrite lookups | can clash with a work VPN's DNS, such as Tailscale's |
+
+  The macOS command uses Cloudflare's public DNS. The four addresses are the same service: two IPv4, then two IPv6. Listing IPv6 too matters, or the provider's IPv6 resolver can stay in use:
+
+  ```bash
+  networksetup -setdnsservers Wi-Fi 1.1.1.1 1.0.0.1 2606:4700:4700::1111 2606:4700:4700::1001
+  networksetup -getdnsservers Wi-Fi        # check it is set
+  networksetup -setdnsservers Wi-Fi empty  # undo: back to the network's DNS
+  ```
+
+  Trade-offs to know: Cloudflare now sees which names you look up instead of your provider, and plain DNS isn't encrypted. Ethernet or a phone cable connection count as separate "network services" with their own setting.
+  **Seen in:** a Mac with no DNS set by hand, using the provider's IPv6 resolver, which refused `*.neon.tech` (shortlink-api).
+
+- **Tailscale MagicDNS and your own DNS** — Tailscale is a VPN that links work machines into a private network (a *tailnet*). With its DNS option on, it answers lookups for work machine names itself and passes every other name on, usually to whatever DNS your computer was already set to. So setting DNS on your computer and Tailscale work together: work names go through Tailscale, everything else through your chosen DNS. An encrypted-DNS profile tries to take over all lookups and can break the work names. Like a company switchboard: internal extensions go through reception, outside calls use your own phone line.
+  **Seen in:** choosing "set DNS on your computer" over an encrypted-DNS profile on a Mac that also uses Tailscale.
