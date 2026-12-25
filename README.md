@@ -6,8 +6,9 @@ Personal portfolio: who I am, the data engineering work I have done, and the pro
 
 ## Approach
 
-Plain HTML and CSS, with no JavaScript, framework or build step, so the page is
-fast, accessible and easy to read. Tooling checks the code and generates the
+Plain HTML and CSS with a little JavaScript, and no framework or build step, so
+the pages are fast, accessible and easy to read. Each page loads only the scripts
+it uses, and the main page works without any. Tooling checks the code and generates the
 link-preview image; nothing is compiled into the page.
 
 ## Run locally
@@ -24,6 +25,8 @@ relative.
 
 ```
 index.html      Single page: intro, about, experience, projects, education, skills
+tools/          Small tools, one folder each (tools/shortlink/ shortens links)
+js/             One script per tool or feature
 css/            Design tokens and styles
 assets/         Favicon, link-preview image and self-hosted font
 scripts/        Accessibility check and the link-preview image generator
@@ -32,11 +35,23 @@ package.json    Dev tooling only (Prettier, html-validate, stylelint, axe, Playw
 resources/      Learning notes and a glossary
 ```
 
+## The link shortener
+
+`tools/shortlink/` calls [shortlink-api](https://github.com/AksharGoyal/shortlink-api).
+On `localhost` it uses an API running on port 8001 instead of the live one, so
+testing doesn't create real links. In the shortlink-api folder, run:
+
+```bash
+WEB_ORIGIN=http://localhost:8000 STORAGE=memory uv run fastapi dev src/shortlink_api/main.py --port 8001
+```
+
+Then open http://localhost:8000/tools/shortlink/.
+
 ## Checks
 
 ```bash
 npm ci
-npm run check   # Prettier, html-validate, stylelint
+npm run check   # Prettier, html-validate, stylelint, ESLint
 npm run a11y    # axe-core in Chromium, Firefox and WebKit: light and dark, desktop and mobile
 ```
 
@@ -58,8 +73,8 @@ its Post Inspector.
 
 ## Deployment
 
-The "Deploy to GitHub Pages" workflow publishes only `index.html`, `css/` and
-`assets/` on every push to `main`. Tooling, scripts and `resources/` are not served.
+The "Deploy to GitHub Pages" workflow publishes only `index.html`, `tools/`, `js/`,
+`css/` and `assets/`, when a push to `main` changes them. Tooling, scripts and `resources/` are not served.
 
 ## Resources
 

@@ -1,0 +1,104 @@
+/* Tool pages: one column, no sidebar */
+.tool {
+  max-width: 44rem;
+  margin-inline: auto;
+  padding: var(--space-5) var(--space-3);
+}
+
+.tool main {
+  padding-block: var(--space-5) var(--space-4);
+}
+
+.tool h1 {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-3xl);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--color-heading);
+}
+
+/* Form */
+.tool form {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  margin-block: var(--space-4) var(--space-3);
+}
+
+.tool form > label,
+.tool legend {
+  padding: 0;
+  font-weight: 600;
+  color: var(--color-heading);
+}
+
+.tool input[type="url"] {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-muted);
+  border-radius: var(--radius);
+}
+
+.tool fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: var(--space-2) 0;
+  padding: 0;
+  border: 0;
+}
+
+.tool input[type="radio"] {
+  accent-color: var(--color-link);
+}
+
+.tool button {
+  padding: var(--space-2) var(--space-4);
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-bg);
+  background: var(--color-link);
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.tool button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.tool :is(input, button):focus-visible {
+  outline: var(--line-width) solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Result */
+.result {
+  padding: var(--space-3);
+  background: var(--color-bg);
+  border: 1px solid var(--color-link);
+  border-radius: var(--radius);
+}
+
+.result p {
+  margin: 0;
+}
+
+.result-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  font-size: var(--text-lg);
+  overflow-wrap: anywhere;
+}
+
+.result button {
+  font-size: var(--text-md);
+}
