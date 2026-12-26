@@ -7,7 +7,7 @@
     <title>Akshar Goyal - Data Engineer</title>
     <meta
       name="description"
-      content="Portfolio of Akshar Goyal, a data engineer with hands-on experience building ML and AI projects."
+      content="Akshar Goyal is a data engineer who builds reliable data pipelines and backend systems. Projects, experience and skills."
     />
 
     <!-- Search engines -->
@@ -21,7 +21,7 @@
     <meta property="og:title" content="Akshar Goyal - Data Engineer" />
     <meta
       property="og:description"
-      content="Portfolio of Akshar Goyal, a data engineer with hands-on experience building ML and AI projects."
+      content="Akshar Goyal is a data engineer who builds reliable data pipelines and backend systems. Projects, experience and skills."
     />
     <meta property="og:url" content="https://akshargoyal.github.io/" />
     <meta
@@ -31,10 +31,7 @@
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta
-      property="og:image:alt"
-      content="Akshar Goyal. Web scraping, data pipelines and monitoring."
-    />
+    <meta property="og:image:alt" content="Akshar Goyal, Data Engineer" />
 
     <!-- Link previews: X (Twitter) -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -47,7 +44,7 @@
     <meta name="twitter:title" content="Akshar Goyal - Data Engineer" />
     <meta
       name="twitter:description"
-      content="Portfolio of Akshar Goyal, a data engineer with hands-on experience building ML and AI projects."
+      content="Akshar Goyal is a data engineer who builds reliable data pipelines and backend systems. Projects, experience and skills."
     />
 
     <!-- Icon and browser theme -->
@@ -74,6 +71,7 @@
     />
     <link rel="stylesheet" href="css/tokens.css" />
     <link rel="stylesheet" href="css/site.css" />
+    <script type="module" src="js/section-nav.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -109,21 +107,17 @@
       <header class="sidebar">
         <div>
           <h1 data-text="Akshar Goyal">Akshar Goyal</h1>
-          <p class="tagline">
-            <span>Web scraping, data pipelines</span>
-            <span>and monitoring.</span>
-          </p>
+          <p class="tagline">Data Engineer</p>
           <p class="intro">
-            Data engineer with hands-on experience building ML and AI projects.
+            Building reliable data pipelines and the backend systems behind them
           </p>
 
           <nav aria-label="Sections">
             <ul class="section-nav">
               <li><a href="#about">About</a></li>
+              <li><a href="#education">Education</a></li>
               <li><a href="#experience">Experience</a></li>
               <li><a href="#projects">Projects</a></li>
-              <li><a href="#tools">Tools</a></li>
-              <li><a href="#education">Education</a></li>
               <li><a href="#skills">Skills</a></li>
             </ul>
           </nav>
@@ -176,16 +170,29 @@
         <section id="about" aria-labelledby="about-title">
           <h2 id="about-title">About</h2>
           <p>
-            At Adeptmind I build and maintain scrapers that collect product and
-            stock data from retailer websites, in Python, TypeScript and Go.
-            Lately that has meant fixing stale stock data, cutting down noisy
-            alerts, making scrapers more reliable, and clearing security issues
-            ahead of our SOC 2 audit.
+            Data engineer with a backend focus, working across data ingestion,
+            messaging, orchestration and observability.
           </p>
           <p>
-            I studied statistics at the University of Waterloo and have built ML
-            and AI projects on the side. I use AI tools when I code, and I
-            review every change before I push it.
+            Current work centres on production systems in Python, TypeScript and
+            Go: push-based consumers on RabbitMQ, orchestrated workflows in
+            Prefect, and CI/CD pipelines with security scanning built in. The
+            priority throughout is reliability, which means fresher data, fewer
+            false alarms and safer releases.
+          </p>
+          <p>
+            Earlier experience spans full-stack development at Azure Knowledge
+            Corporation and sales analytics at Abbott, backed by a Bachelor of
+            Mathematics in Statistics from the University of Waterloo.
+          </p>
+        </section>
+
+        <section id="education" aria-labelledby="education-title">
+          <h2 id="education-title">Education</h2>
+          <p>
+            B.Math, Honours Statistics, with a minor in Computational
+            Mathematics, University of Waterloo, with distinction.
+            <time datetime="2022-12">Dec 2022</time>.
           </p>
         </section>
 
@@ -206,35 +213,49 @@
 
                 <ul>
                   <li>
-                    Raised message-queue (RabbitMQ) throughput from about 0.2 to
-                    at least 10-20 messages a second by switching to push-based
-                    delivery with message expiry, so stock data stays fresh.
+                    Migrated RabbitMQ consumers from polling to push-based
+                    delivery with message expiry, increasing throughput from 0.2
+                    to 10–20 messages per second and keeping downstream data
+                    current, using AI-assisted programming.
                   </li>
                   <li>
-                    Cleared 255 open dependency vulnerability alerts (111
-                    high-severity) across 6 repositories, then added weekly
-                    checks, Trivy image scanning that blocks releases with
-                    fixable critical issues, and secure storage for hardcoded
-                    secrets, as part of SOC 2 work.
+                    Remediated 255 dependency vulnerability alerts (111
+                    high-severity) across 6 repositories, then introduced weekly
+                    audits, container image scanning as a release gate, and
+                    centralized secrets management, using AI-assisted
+                    programming.
                   </li>
                   <li>
-                    Cut monitoring alerts from 100+ to an average of 3 firing a
-                    day for a team OKR, by fixing faulty alert queries and
-                    tuning thresholds.
+                    Reduced alert noise from 100+ to an average of 3 alerts per
+                    day by correcting alert queries and tuning thresholds in
+                    Grafana, using AI-assisted programming.
                   </li>
                   <li>
-                    Built and maintained scrapers that collect data from mall
-                    and retailer websites, taking each from setup through
-                    testing to production and fixing them when sites change.
+                    Developed and maintained production web scrapers end to end,
+                    from initial setup and testing through deployment and
+                    ongoing maintenance.
                   </li>
                   <li>
-                    Built reusable retailer-onboarding components, and GitHub
-                    Actions automation to run, retry and cancel data pipelines
-                    (Prefect) safely.
+                    Designed reusable components that streamline onboarding of
+                    new data sources, and built GitHub Actions workflows to run,
+                    retry and cancel Prefect pipelines safely.
                   </li>
+                </ul>
+                <ul class="chips" aria-label="Skills">
+                  <li>Python</li>
+                  <li>TypeScript</li>
+                  <li>Go</li>
+                  <li>RabbitMQ</li>
+                  <li>Prefect</li>
+                  <li>GitHub Actions</li>
+                  <li>Grafana</li>
+                  <li>Ownership</li>
+                  <li>Cross-team collaboration</li>
+                  <li>Problem solving</li>
                 </ul>
               </details>
             </li>
+
             <li>
               <details>
                 <summary>
@@ -261,6 +282,12 @@
                     Placed in the top 10 in multiple data science and web
                     development challenges.
                   </li>
+                </ul>
+                <ul class="chips" aria-label="Skills">
+                  <li>Community engagement</li>
+                  <li>Event hosting</li>
+                  <li>Data science</li>
+                  <li>Web development</li>
                 </ul>
               </details>
             </li>
@@ -290,6 +317,13 @@
                     Worked across frontend, backend, database schema and
                     deployment.
                   </li>
+                </ul>
+                <ul class="chips" aria-label="Skills">
+                  <li>JavaScript</li>
+                  <li>Plotly.js</li>
+                  <li>SQL</li>
+                  <li>Adaptability</li>
+                  <li>Collaboration</li>
                 </ul>
               </details>
             </li>
@@ -326,6 +360,14 @@
                     automating reports and keeping customer records clean.
                   </li>
                 </ul>
+                <ul class="chips" aria-label="Skills">
+                  <li>Python</li>
+                  <li>Salesforce</li>
+                  <li>Excel</li>
+                  <li>Analytical thinking</li>
+                  <li>Attention to detail</li>
+                  <li>Stakeholder reporting</li>
+                </ul>
               </details>
             </li>
             <li>
@@ -357,6 +399,13 @@
                     later cohorts.
                   </li>
                 </ul>
+                <ul class="chips" aria-label="Skills">
+                  <li>React</li>
+                  <li>REST APIs</li>
+                  <li>Workshop facilitation</li>
+                  <li>Leadership</li>
+                  <li>Problem solving</li>
+                </ul>
               </details>
             </li>
             <li>
@@ -385,6 +434,14 @@
                     Reported student progress to the professor in weekly
                     meetings to help plan upcoming assignments.
                   </li>
+                </ul>
+                <ul class="chips" aria-label="Skills">
+                  <li>C</li>
+                  <li>Data structures</li>
+                  <li>Algorithms</li>
+                  <li>Debugging</li>
+                  <li>Assessment design</li>
+                  <li>Communication</li>
                 </ul>
               </details>
             </li>
@@ -420,31 +477,12 @@
                     times.
                   </li>
                 </ul>
-              </details>
-            </li>
-            <li>
-              <details>
-                <summary>
-                  <h3>Resident Assistant</h3>
-                  <span class="meta">
-                    <span class="org">University of Waterloo</span>
-                    <span class="dates"
-                      ><time datetime="2019-09">Sep 2019</time> –
-                      <time datetime="2020-04">Apr 2020</time></span
-                    >
-                  </span>
-                </summary>
-
-                <ul>
-                  <li>
-                    Supported first-year students with academic and personal
-                    needs by connecting them to on-campus resources.
-                  </li>
-                  <li>
-                    Helped students settle into university life and responded to
-                    safety and wellbeing concerns to keep the residence
-                    welcoming.
-                  </li>
+                <ul class="chips" aria-label="Skills">
+                  <li>C++</li>
+                  <li>Object-oriented programming</li>
+                  <li>Teaching</li>
+                  <li>Mentoring</li>
+                  <li>Technical support</li>
                 </ul>
               </details>
             </li>
@@ -454,63 +492,34 @@
         <section id="projects" aria-labelledby="projects-title">
           <h2 id="projects-title">Projects</h2>
           <article class="project">
-            <h3>Alt text helper</h3>
+            <h3><a href="tools/shortlink/">Link shortener</a></h3>
             <p>
-              Suggests alt text for an image with an open model that runs in the
-              browser, so the image never leaves your device. Built in a day at
-              a hackathon. Small models still miss detail, so the suggestions
-              are a starting point to edit.
+              REST API built with FastAPI and Postgres to demonstrate API
+              design: versioned endpoints, input validation, per-client rate
+              limiting, pagination and expiring links. Includes a lightweight
+              web client.
             </p>
             <ul class="chips">
-              <li>React</li>
-              <li>TypeScript</li>
-              <li>Vite</li>
-              <li>Transformers.js</li>
-              <li>Web Workers</li>
+              <li>Python</li>
+              <li>FastAPI</li>
+              <li>Postgres</li>
             </ul>
             <p class="project-links">
+              <a href="tools/shortlink/">Shorten a link</a>
               <a
-                href="https://imagealttexthelper.netlify.app/"
+                href="https://shortlink-api.fastapicloud.dev/docs"
                 target="_blank"
                 rel="noopener"
-                >Live demo</a
+                >API docs</a
               >
-              <a
-                href="https://github.com/AksharGoyal/alt-text-helper"
-                target="_blank"
-                rel="noopener"
-                >Source on GitHub</a
-              >
-            </p>
-          </article>
-        </section>
-
-        <section id="tools" aria-labelledby="tools-title">
-          <h2 id="tools-title">Tools</h2>
-          <article class="project">
-            <h3><a href="tools/shortlink/">Shorten a link</a></h3>
-            <p>
-              Turns a long link into a short one that expires after 1, 7 or 30
-              days. Runs on an API I built with FastAPI and Postgres.
-            </p>
-            <p class="project-links">
               <a
                 href="https://github.com/AksharGoyal/shortlink-api"
                 target="_blank"
                 rel="noopener"
-                >API source on GitHub</a
+                >Shortener source</a
               >
             </p>
           </article>
-        </section>
-
-        <section id="education" aria-labelledby="education-title">
-          <h2 id="education-title">Education</h2>
-          <p>
-            B.Math, Honours Statistics, with a minor in Computational
-            Mathematics, University of Waterloo, with distinction.
-            <time datetime="2022-12">Dec 2022</time>.
-          </p>
         </section>
 
         <section id="skills" aria-labelledby="skills-title">
@@ -524,40 +533,40 @@
                   <li>TypeScript</li>
                   <li>Go</li>
                   <li>SQL</li>
-                  <li>HTML</li>
-                  <li>CSS</li>
                 </ul>
               </dd>
             </div>
             <div>
-              <dt>Data and pipelines</dt>
+              <dt>Backend and data</dt>
               <dd>
                 <ul class="chips">
+                  <li>FastAPI</li>
+                  <li>Postgres</li>
+
                   <li>RabbitMQ</li>
                   <li>Prefect</li>
+                  <li>Elasticsearch</li>
                   <li>Web scraping</li>
-                  <li>Plotly</li>
                 </ul>
               </dd>
             </div>
             <div>
-              <dt>Security and delivery</dt>
+              <dt>Machine learning</dt>
               <dd>
                 <ul class="chips">
+                  <li>scikit-learn</li>
+                  <li>Embeddings</li>
+                  <li>Vector search</li>
+                </ul>
+              </dd>
+            </div>
+            <div>
+              <dt>Platform</dt>
+              <dd>
+                <ul class="chips">
+                  <li>Docker</li>
                   <li>GitHub Actions</li>
-                  <li>Trivy</li>
-                  <li>Dependabot</li>
-                  <li>SOC 2</li>
-                </ul>
-              </dd>
-            </div>
-            <div>
-              <dt>Analytics</dt>
-              <dd>
-                <ul class="chips">
-                  <li>Excel</li>
-                  <li>Salesforce</li>
-                  <li>KPI reporting</li>
+                  <li>Grafana</li>
                 </ul>
               </dd>
             </div>
