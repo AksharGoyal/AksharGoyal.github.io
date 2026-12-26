@@ -58,3 +58,6 @@ Making pages usable by everyone, including keyboard and screen-reader users: sem
 
 - **Opacity changes contrast** — `opacity` blends text with what is behind it, so dimmed text is lighter than its colour value says. Opacities on a parent and its child multiply (0.75 × 0.65 ≈ 0.49). axe measures the blended colour, so test the dimmest state a visitor can reach.
   **Seen in:** the timeline's hover dimming (`opacity: 0.6`) gave 4.01:1 on body text, below the 4.5:1 AA minimum. Raising it to 0.75 gave about 6.4:1.
+
+- **`aria-current`** — marks the item in a set that represents where the user is now, such as the active link in a navigation. Screen readers announce it as "current", and CSS can style the same attribute, so the visual highlight and the announcement can't disagree.
+  **Seen in:** `js/section-nav.js` sets it while scrolling; `.section-nav a[aria-current]` in `css/site.css` styles it.

@@ -390,6 +390,7 @@ footer p {
 .intro {
   max-width: 34ch;
   margin: 0;
+  text-wrap: balance;
   color: var(--color-text);
 }
 
@@ -506,7 +507,8 @@ footer p {
 }
 
 .section-nav a:hover,
-.section-nav a:focus-visible {
+.section-nav a:focus-visible,
+.section-nav a[aria-current] {
   color: var(--color-link);
 }
 
@@ -527,7 +529,8 @@ footer p {
   }
 
   .section-nav a:hover::before,
-  .section-nav a:focus-visible::before {
+  .section-nav a:focus-visible::before,
+  .section-nav a[aria-current]::before {
     width: 4rem;
     background: var(--color-link);
   }
@@ -601,6 +604,17 @@ footer p {
 }
 
 /* Projects */
+.project {
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid color-mix(in srgb, var(--color-muted) 40%, transparent);
+  border-radius: var(--radius);
+}
+
+.project + .project {
+  margin-block-start: var(--space-4);
+}
+
 .project h3 {
   margin: 0 0 var(--space-2);
   font-size: var(--text-lg);
@@ -615,7 +629,11 @@ footer p {
 .project-links {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-4);
+  gap: var(--space-2) var(--space-4);
+}
+
+.project > :last-child {
+  margin-block-end: 0;
 }
 
 /* Skills */
@@ -798,16 +816,16 @@ footer p {
   list-style: none;
 }
 
-.timeline ul li {
+.timeline ul:not(.chips) li {
   position: relative;
   max-width: var(--measure);
 }
 
-.timeline ul li + li {
+.timeline ul:not(.chips) li + li {
   margin-block-start: var(--space-3);
 }
 
-.timeline ul li::before {
+.timeline ul:not(.chips) li::before {
   content: "";
   position: absolute;
   top: 0.75em;
@@ -863,7 +881,7 @@ footer p {
     margin-inline-start: calc(var(--timeline-date-width) + var(--space-6));
   }
 
-  .timeline ul li::before {
+  .timeline ul:not(.chips) li::before {
     left: calc(-1 * var(--space-6) / 2);
     width: calc(var(--space-6) / 2 - var(--space-2));
   }
@@ -907,7 +925,7 @@ footer p {
       animation-range: entry 0% entry 25%;
     }
 
-    .timeline ul li::before {
+    .timeline ul:not(.chips) li::before {
       animation: timeline-branch linear both;
       animation-timeline: view();
       animation-range: entry 10% entry 70%;

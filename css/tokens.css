@@ -3,6 +3,7 @@
 
   /* Colour (light: slate) */
   --color-bg: #f1f5f9;
+  --color-surface: #fff;
   --color-text: #1e293b;
   --color-heading: #0f172a;
   --color-muted: #475569;
@@ -15,7 +16,7 @@
   --glow-4: #a5f3fc;
   --glow-5: #cbd5e1;
   --glow-6: #ddd6fe;
-  --glow-alpha: 0.35;
+  --glow-alpha: 0.25;
   --brand-linkedin: #0a66c2;
   --brand-github: #181717;
   --brand-twitter: #1d9bf0;
@@ -55,6 +56,7 @@
   :root {
     /* Colour (dark: slate + teal) */
     --color-bg: #0b1324;
+    --color-surface: #141c2e;
     --color-text: #bcc6e0;
     --color-heading: #e6f1ff;
     --color-muted: #8892b0;
@@ -66,7 +68,7 @@
     --glow-4: #155e75;
     --glow-5: #1e293b;
     --glow-6: #3730a3;
-    --glow-alpha: 0.4;
+    --glow-alpha: 0.24;
     --brand-linkedin: #0a66c2;
     --brand-github: #f0f6fc;
     --brand-twitter: #4db5f5;

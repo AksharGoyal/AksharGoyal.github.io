@@ -1,6 +1,6 @@
 # Akshar Goyal
 
-Personal portfolio: who I am, the data engineering work I have done, and the project I built.
+Personal portfolio: who I am, the backend and data engineering work I have done, and the project I built.
 
 - **Site:** https://akshargoyal.github.io (GitHub Pages, built from `main`)
 
@@ -24,7 +24,7 @@ relative.
 ## Structure
 
 ```
-index.html      Single page: intro, about, experience, projects, education, skills
+index.html      Home page: intro, about, education, experience, projects, skills
 tools/          Small tools, one folder each (tools/shortlink/ shortens links)
 js/             One script per tool or feature
 css/            Design tokens and styles
