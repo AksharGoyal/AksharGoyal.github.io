@@ -1,8 +1,8 @@
 const API = "https://webhook-relay-demo.fastapicloud.dev";
 const MAX_SQUARES = 200;
-const DELIVERY = 0.2; // seconds the demo takes over each delivery
 const POLL = 500;
-const FLIGHT = 700;
+const FLIGHT = 1000;
+const SWEEP = 600; // how long a comparison takes to fill its new squares
 
 const sendButton = document.querySelector("#send");
 const crashButton = document.querySelector("#crash");
@@ -148,7 +148,8 @@ function showSettings() {
   prefetchValue.textContent = prefetch;
   sendButton.textContent = `Send ${number(count)} payments`;
   raceButton.textContent = `Send ${number(count)} payments to each`;
-  const seconds = Math.ceil((count * DELIVERY) / prefetch) + 1;
+  // The API adds 0.4 seconds to each delivery, or less to keep long runs short.
+  const seconds = Math.ceil(Math.min((count * 0.4) / prefetch, 120)) + 1;
   estimate.textContent = `This run takes at least ${seconds} seconds.`;
 }
 
@@ -177,7 +178,14 @@ function showComparison(status) {
     drawSquares(squares, size);
     const full = delivered === total ? size : Math.floor(delivered / each);
     const held = Math.ceil((arrived - delivered) / each);
+    const before = squares.querySelectorAll(".is-full").length;
+    const step = SWEEP / Math.max(1, full - before);
     [...squares.children].forEach((square, index) => {
+      const isNew = index >= before && index < full;
+      square.style.setProperty(
+        "--delay",
+        `${isNew ? (index - before) * step : 0}ms`,
+      );
       square.classList.toggle("is-full", index < full);
       square.classList.toggle("is-held", index >= full && index < full + held);
     });
