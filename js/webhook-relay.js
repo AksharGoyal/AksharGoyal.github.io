@@ -1,11 +1,14 @@
 const API = "https://webhook-relay-demo.fastapicloud.dev";
 const PAYMENTS = 200;
-const HELD = 5; // the worker takes up to 5 payments at a time
 const POLL = 500;
 const FLIGHT = 700;
 
 const sendButton = document.querySelector("#send");
 const crashButton = document.querySelector("#crash");
+const offlineButton = document.querySelector("#offline");
+const prefetchInput = document.querySelector("#prefetch");
+const prefetchValue = document.querySelector("#prefetch-value");
+const brokenInput = document.querySelector("#broken");
 const message = document.querySelector("#message");
 const stage = document.querySelector("#stage");
 const queue = document.querySelector("#queue");
@@ -15,12 +18,20 @@ const log = document.querySelector("#log");
 const savedText = document.querySelector("#saved");
 const waitingText = document.querySelector("#waiting");
 const repeatsText = document.querySelector("#repeats");
+const retryBox = document.querySelector("#retry");
+const retryingText = document.querySelector("#retrying");
+const deadBox = document.querySelector("#dead");
+const failedText = document.querySelector("#failed");
+const offlineNote = document.querySelector("#offline-note");
 const workerText = document.querySelector("#worker");
 
 let earlierRepeats = 0; // the API counts repeats across runs; the page shows one run
 let crashes = 0;
 let crashing = false;
-let shown = { saved: 0, repeats: 0, worker: "Not started" };
+let usedOffline = false;
+let following = false;
+const nothing = { saved: 0, repeats: 0, retrying: 0, failed: 0, online: true };
+let shown = { ...nothing, worker: "Not started" };
 let startedAt = Date.now();
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -55,7 +66,8 @@ function note(text) {
 function clearRun() {
   startedAt = Date.now();
   log.replaceChildren();
-  shown = { saved: 0, repeats: 0, worker: shown.worker };
+  usedOffline = false;
+  shown = { ...nothing, worker: shown.worker };
 }
 
 // Move a small square through the middle of each element in turn.
@@ -90,75 +102,139 @@ function fill(squares, isFull, delayOf) {
   });
 }
 
+// Draw one slot for each payment the worker may hold.
+function drawSlots(count) {
+  while (slots.children.length > count) slots.lastChild.remove();
+  while (slots.children.length < count) {
+    slots.append(document.createElement("span"));
+  }
+}
+
+// Lock the settings during a run, and the other buttons outside one.
+function updateControls(status) {
+  const going = status.waiting > 0;
+  sendButton.disabled = following;
+  prefetchInput.disabled = following;
+  brokenInput.disabled = following;
+  crashButton.disabled = crashing || !going || !status.worker_running;
+  offlineButton.disabled = usedOffline || !going;
+}
+
+// Send a square along each path, one after another.
+function flyAll(count, pathOf, options = {}) {
+  if (count > 60) return; // the page was opened or hidden partway through a run
+  for (let n = 0; n < count; n += 1) {
+    fly(pathOf(n), { ...options, delay: (n * POLL) / count });
+  }
+}
+
+// Add what changed since the last look to the log.
+function noteChanges(now) {
+  if (shown.worker === "Running" && now.worker === "Stopped") {
+    crashes += 1;
+    note("The worker was killed. RabbitMQ takes back what it was holding.");
+  }
+  if (shown.worker === "Stopped" && now.worker === "Running") {
+    note("A new worker started.");
+  }
+  if (now.repeats > shown.repeats) {
+    const count = now.repeats - shown.repeats;
+    note(
+      `${count} ${count === 1 ? "payment" : "payments"} arrived a second time. The ledger already had ${count === 1 ? "its ID" : "their IDs"}, so it skipped ${count === 1 ? "it" : "them"}.`,
+    );
+  }
+  if (now.failed > shown.failed) {
+    note("The ledger can't accept the broken payment, so it is set aside.");
+  }
+  if (shown.online && !now.online) {
+    note("The ledger went offline. RabbitMQ keeps what it refuses for later.");
+  }
+  if (!shown.online && now.online) note("The ledger is back online.");
+  if (shown.retrying > 0 && now.retrying === 0) {
+    note("Every refused payment has been delivered.");
+  }
+}
+
 // Show the latest run, and animate what changed since the last look.
 function show(status) {
   const started = status.sent > 0;
-  const saved = started ? PAYMENTS - status.waiting : 0;
-  const repeats = Math.max(0, status.repeats - earlierRepeats);
-  const worker = workerState(status);
-  const added = Math.max(0, saved - shown.saved);
-  const step = added > 0 ? POLL / added : 0;
-  const delayOf = (index) =>
-    index >= shown.saved && index < saved ? (index - shown.saved) * step : 0;
+  const now = {
+    saved: started ? PAYMENTS - status.waiting : 0,
+    repeats: Math.max(0, status.repeats - earlierRepeats),
+    retrying: status.retrying ?? 0,
+    failed: status.failed ?? 0,
+    online: status.ledger_online ?? true,
+    worker: workerState(status),
+  };
+  const queued = started ? Math.max(0, status.waiting - now.retrying) : 0;
+  drawSlots(started ? (status.prefetch ?? 5) : Number(prefetchInput.value));
+  noteChanges(now);
 
-  // Opening the page partway through a run would launch far too many
-  if (added <= 40) {
-    for (let index = shown.saved; index < saved; index += 1) {
-      const slot = slots.children[index % HELD];
-      fly([queue.children[index], slot, ledger.children[index]], {
-        delay: delayOf(index),
-      });
-    }
+  const front = queue.children[Math.min(PAYMENTS - queued, PAYMENTS - 1)];
+  const slotOf = (n) => slots.children[n % slots.children.length];
+  const added = Math.max(0, now.saved - shown.saved);
+  const refused = Math.max(0, now.retrying - shown.retrying);
+  const returned = Math.max(0, shown.retrying - now.retrying);
+  const { saved } = shown;
+  flyAll(added, (n) => [
+    n < returned ? retryBox : front,
+    slotOf(n),
+    ledger.children[saved + n],
+  ]);
+  flyAll(refused, (n) => [front, slotOf(n), retryBox], { repeat: true });
+  flyAll(Math.max(0, now.failed - shown.failed), (n) => [
+    front,
+    slotOf(n),
+    deadBox,
+  ]);
+  flyAll(
+    Math.max(0, now.repeats - shown.repeats),
+    (n) => [front, slotOf(n), ledger.children[Math.max(0, now.saved - 1)]],
+    { repeat: true },
+  );
+  if (shown.worker === "Running" && now.worker === "Stopped") {
+    for (const slot of slots.children) fly([slot, front]);
   }
-  fill(queue, (index) => started && index >= saved, delayOf);
+
+  const step = added > 0 ? POLL / added : 0;
+  fill(
+    queue,
+    (index) => index >= PAYMENTS - queued,
+    () => 0,
+  );
   fill(
     ledger,
-    (index) => index < saved,
-    (index) => (index >= shown.saved ? delayOf(index) + FLIGHT : 0),
+    (index) => index < now.saved,
+    (index) => (index >= saved ? (index - saved) * step + FLIGHT : 0),
   );
   fill(
     slots,
-    () => status.worker_running && status.waiting > 0,
+    (index) => status.worker_running && index < queued,
     () => 0,
   );
 
-  if (shown.worker === "Running" && worker === "Stopped") {
-    crashes += 1;
-    note("The worker was killed. RabbitMQ takes back what it was holding.");
-    const front = queue.children[Math.min(saved, PAYMENTS - 1)];
-    for (const slot of slots.children) fly([slot, front]);
-  }
-  if (shown.worker === "Stopped" && worker === "Running") {
-    note("A new worker started.");
-  }
-  if (repeats > shown.repeats) {
-    const count = repeats - shown.repeats;
-    note(
-      `${count} ${count === 1 ? "payment" : "payments"} arrived a second time. The ledger already had the IDs, so it skipped them.`,
-    );
-    const front = queue.children[Math.min(saved, PAYMENTS - 1)];
-    for (let n = 0; n < Math.min(count, HELD); n += 1) {
-      fly([front, slots.children[n], ledger.children[Math.max(0, saved - 1)]], {
-        delay: n * 80,
-        repeat: true,
-      });
-    }
-  }
-
-  savedText.textContent = `$${saved}`;
-  waitingText.textContent = status.waiting;
-  repeatsText.textContent = repeats;
-  workerText.textContent = worker;
-  stage.classList.toggle("is-stopped", worker === "Stopped");
-  stage.classList.toggle("has-repeats", repeats > 0);
-  crashButton.disabled =
-    crashing || status.waiting === 0 || !status.worker_running;
-  shown = { saved, repeats, worker };
+  savedText.textContent = `$${now.saved}`;
+  waitingText.textContent = queued;
+  repeatsText.textContent = now.repeats;
+  retryingText.textContent = now.retrying;
+  failedText.textContent = now.failed;
+  workerText.textContent = now.worker;
+  offlineNote.hidden = now.online;
+  retryBox.classList.toggle("is-active", now.retrying > 0);
+  deadBox.classList.toggle("is-active", now.failed > 0);
+  stage.classList.toggle("is-stopped", now.worker === "Stopped");
+  stage.classList.toggle("is-offline", !now.online);
+  stage.classList.toggle("has-repeats", now.repeats > 0);
+  shown = now;
+  updateControls(status);
 }
 
 // Describe how the run ended.
 function summary(status) {
   const repeats = Math.max(0, status.repeats - earlierRepeats);
+  if (crashes === 0 && usedOffline) {
+    return "The ledger was offline for a while, and the balance still grew by exactly $200.";
+  }
   if (crashes === 0) {
     return "All 200 payments were saved. Send them again, and crash the worker before it finishes.";
   }
@@ -208,24 +284,33 @@ async function followRun() {
 }
 
 async function followAndReport() {
-  sendButton.disabled = true;
+  following = true;
   try {
     message.textContent = await followRun();
   } catch (error) {
     console.error(error);
     message.textContent = "Lost contact with the demo. Reload the page.";
   } finally {
-    sendButton.disabled = false;
-    crashButton.disabled = true;
+    following = false;
+    updateControls({ waiting: 0 });
   }
 }
+
+prefetchInput.addEventListener("input", () => {
+  prefetchValue.textContent = prefetchInput.value;
+  drawSlots(Number(prefetchInput.value));
+});
 
 sendButton.addEventListener("click", async () => {
   sendButton.disabled = true;
   message.textContent = "Sending 200 payments…";
   try {
     const before = await getStatus();
-    const response = await request("/runs", "POST");
+    const settings = new URLSearchParams({
+      prefetch: prefetchInput.value,
+      broken: brokenInput.checked,
+    });
+    const response = await request(`/runs?${settings}`, "POST");
     if (response.status === 429) {
       message.textContent =
         "This demo has used up its runs for today. Try again tomorrow.";
@@ -271,17 +356,32 @@ crashButton.addEventListener("click", async () => {
   }
 });
 
+offlineButton.addEventListener("click", async () => {
+  usedOffline = true;
+  offlineButton.disabled = true;
+  try {
+    const response = await request("/offline", "POST");
+    message.textContent = response.ok
+      ? "The ledger is refusing payments for 5 seconds. They are tried again after 10."
+      : "The ledger can go offline only once, during a run.";
+  } catch (error) {
+    console.error(error);
+    usedOffline = false;
+    message.textContent = "Couldn't take the ledger offline. Try again.";
+  }
+});
+
 // Get the page ready, and join a run that is already going.
 async function start() {
   for (const [squares, count] of [
     [queue, PAYMENTS],
-    [slots, HELD],
     [ledger, PAYMENTS],
   ]) {
     for (let n = 0; n < count; n += 1) {
       squares.append(document.createElement("span"));
     }
   }
+  drawSlots(Number(prefetchInput.value));
   const waking = setTimeout(() => {
     message.textContent = "Waking up the demo. This can take a few seconds.";
   }, 1000);
@@ -300,7 +400,7 @@ async function start() {
     shown.worker = workerState(status);
     workerText.textContent = shown.worker;
     message.textContent = "The demo is ready.";
-    sendButton.disabled = false;
+    updateControls({ waiting: 0 });
   } catch (error) {
     clearTimeout(waking);
     console.error(error);
