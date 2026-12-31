@@ -108,6 +108,9 @@ Writing tests that can actually catch mistakes: habits, reliable test runs, API 
 - **Monkeypatching and seams** — replacing a function or attribute during a test (pytest's `monkeypatch` restores it afterwards) to control randomness, time or external calls. It requires a *seam*: the behaviour must sit behind a name the test can replace, such as a separate `generate_id()` function.
   **Seen in:** forcing a collision by patching a random code generator.
 
+- **Mock transport** — an HTTP client has a part that builds requests and a *transport* that sends them. A mock transport replaces the sending part with a function you write, so the code under test makes a normal request but nothing reaches the network. The test chooses the reply, including errors that are hard to cause for real.
+  **Seen in:** `httpx.AsyncClient(transport=httpx.MockTransport(handler))`.
+
 - **Return value vs side effect** — a function's *return value* is what it hands back to the caller. A *side effect* is any change it makes to the world outside itself: setting an environment variable, writing a database row, printing, sending a request. `len(x)` only returns; `print(x)` only has a side effect; `dict.pop(k)` does both. Side effects are why tests need setup and cleanup, and why "pure" functions (return value only) are the easiest to test.
   **Seen in:** the `admin_headers` fixture, whose side effect sets `ADMIN_API_KEY` and whose return value is the header to send.
 
@@ -122,6 +125,12 @@ Writing tests that can actually catch mistakes: habits, reliable test runs, API 
 
 - **Contract tests** — one set of tests that every implementation of an interface must pass, run against each of them (a pytest fixture with `params=["memory", "postgres"]`). They catch implementations drifting apart, such as one returning newest-first while the other returns oldest-first. Choose test data that tells the behaviours apart: inserting `ccc333, aaa111, bbb222` fails if a store sorts by code instead of insertion order.
   **Seen in:** `tests/test_repository.py` and the `repo` fixture in shortlink-api.
+
+- **Throwaway service container** — the test starts a real database or message broker in Docker, uses it, and removes it at the end. Slower than a fake, but it behaves like the real thing, always starts clean, and can't touch your own data. The Testcontainers libraries do this for many services.
+  **Seen in:** a pytest fixture that yields the address of a temporary RabbitMQ.
+
+- **Crash test** — kill a program at the worst moment on purpose, then check what it promised. Use `SIGKILL`, which gives it no chance to clean up. A normal stop only tests the tidy path.
+  **Seen in:** killing a queue worker mid-delivery and checking that the message is delivered again.
 
 - **Separate test database** — tests connect to their own database (`TEST_DATABASE_URL`), migrated to the latest schema at the start of the run, never to the one you develop against. Otherwise leftover dev rows break assertions like `count() == 0`, and a test that forgets to roll back changes your data.
   **Seen in:** the `test_database_url` fixture in shortlink-api's `tests/conftest.py`.
@@ -192,3 +201,22 @@ Writing tests that can actually catch mistakes: habits, reliable test runs, API 
 
 - **Testing a migration on existing rows** — a test can go back in time: downgrade to the revision before a migration, insert a row the old way, upgrade, then check what happened to that row. That proves the migration handles data that was already there, which an empty test database never shows. Like checking that a renovation didn't damage the furniture: you need furniture in the room first.
   **Seen in:** `test_existing_links_expire_7_days_after_migration` in `tests/test_migrations.py` (shortlink-api).
+
+- **Wait strategy** — how a test decides that a service it started is ready: a log line, an open port, or a health check. Trying to connect again and again also works, but fills the log with errors.
+  **Seen in:** `LogMessageWaitStrategy("Server startup complete")` in Testcontainers for Python.
+
+- **Mock (`Mock`, `AsyncMock`)** — a stand-in object that accepts any call, does nothing, and records what it was called with. `AsyncMock` is the version whose calls can be awaited. Fast, but it only shows that your code made the right call, not that the real service would accept it, so keep some tests against the real thing.
+  **Seen in:** `channel.publish.call_args` and `message.ack.assert_awaited_once()`.
+
+- **Mock assertions** — checks a mock can make about its own calls: `assert_awaited_once()`, `assert_not_awaited()`, `assert_awaited_once_with(...)`. The `called` versions, such as `assert_called_once()`, are for ordinary functions. On an async function, `called` passes even if the `await` was forgotten.
+  **Seen in:** checking that a message was acknowledged exactly once.
+
+- **Overriding a pytest fixture** — define a fixture with the same name closer to the test (in the test file rather than `conftest.py`), and pytest uses that one, even for other fixtures that depend on it.
+  **Seen in:** a shared fake server that replies in 2 seconds by default and in 50 ms for one test file.
+
+- **Synthetic data** — made-up data that looks like the real thing, used when real data is private, missing or too slow to arrive. Fine for tests and demos, as long as it is labelled as made up.
+  **Seen in:** "order paid" events in a demo that has no real shop behind it.
+
+- **`filterwarnings` (pytest)** — a setting that hides or raises chosen warnings. Limit it to one library's module, so that warnings about your own code still show.
+  **Seen in:** `'ignore::DeprecationWarning:testcontainers\.'` in `pyproject.toml`.
+  **Read more:** [pytest: Capturing warnings](https://docs.pytest.org/en/stable/how-to/capture-warnings.html)

@@ -78,3 +78,15 @@ How the app goes from a laptop to a public URL: the hosting platform, secrets, a
 
 - **Rollout: "deployed" isn't "live" yet** — a platform builds the new version (a *revision*), starts it, checks it's healthy, and only then moves traffic over from the old one. Your deploy command can finish while requests still reach the old revision for a little while. A smoke test run in that gap tests the old code and passes or fails for the wrong reason. Make the new version identifiable (for example a `version` field in `/health`) and wait until it shows up before smoke testing. Like a shop changing its menu: the printer finished, but the old menus are still on the tables until a waiter swaps them.
   **Seen in:** the first `0.5.0` smoke run returning eleven `201`s with no `rate_limits` row, while a later run counted to 10 and then refused (shortlink-api).
+
+- **Process signals (`SIGINT`, `SIGTERM`, `SIGKILL`)** — short messages the operating system sends to a process. Ctrl+C sends `SIGINT`; platforms and `docker stop` send `SIGTERM` to ask a process to stop. A program can react to both. `SIGKILL` ends it at once, with no chance to react.
+  **Seen in:** `docker stop`, which sends `SIGTERM` and then `SIGKILL` after a wait.
+
+- **Graceful shutdown** — on a stop request, take no new work, finish what is in progress, then exit. Every release restarts processes, so without it each release can cut off requests or cause messages to be delivered twice.
+  **Seen in:** the worker in webhook-relay, which finishes the deliveries it holds after Ctrl+C.
+
+- **Shutdown deadline** — the longest a process waits for work in progress before exiting anyway. It should be longer than the slowest normal piece of work and shorter than the time the platform allows before killing the process.
+  **Seen in:** `stop_grace_period` in Docker Compose, 10 seconds by default.
+
+- **Scale to zero** — the host stops your app when nobody uses it and starts it again on the next request. It keeps idle apps free, but the first request is slow, and work that should run without a request, such as a queue consumer, stops too.
+  **Seen in:** a queue worker that pauses overnight on a free plan; its messages wait safely in the broker.

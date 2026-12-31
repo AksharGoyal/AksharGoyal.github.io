@@ -29,6 +29,9 @@ How HTTP APIs are shaped: URLs and routing, validation, status codes, list respo
 - **`204 No Content`** — a success response with no body, typical for `DELETE` and for updates that return nothing. Clients should not try to parse a body.
   **Seen in:** `DELETE` endpoints in most REST APIs.
 
+- **`202 Accepted`** — the request was received and will be processed later. It makes no promise that the work will succeed, so the reply usually carries an ID to refer to it by.
+  **Seen in:** `POST /events` in webhook-relay, which replies once the event is safely queued.
+
 - **`Location` header** — the response header that carries the target of a redirect (`3xx`) or the URL of a newly created resource (`201`). The status code says *that* the client should go somewhere; `Location` says *where*.
   **Seen in:** browser DevTools → Network → a redirect's response headers.
 
@@ -152,3 +155,6 @@ How HTTP APIs are shaped: URLs and routing, validation, status codes, list respo
 
   Like a gym that resets its "10 visits" counter on the 1st of each month (fixed), counts your last 30 days (sliding), or gives you a pass that refills one visit every 3 days (bucket). Fixed window is the simplest and is enough when the boundary burst is acceptable.
   **Seen in:** shortlink-api's fixed one-minute windows; `retry_after` rounding up to the next whole second, so a client never retries too early.
+
+- **API call vs webhook** — with an API call, you ask a service for something and get the answer. With a webhook, a service tells *you* when something happens, by sending a request to your address. The first suits "do this now"; the second suits "let me know when".
+  **Seen in:** calling a payment API to charge a card, then receiving a webhook when the payment settles.

@@ -52,3 +52,6 @@ Managing third-party code safely: lockfiles and pinned tools, choosing dependenc
 
 - **SOC 2** — an auditing framework in which an independent auditor reports on a service company's controls for security and related criteria such as availability and confidentiality. It is an auditor's report, not a certificate. Typical controls include access control, change management, vulnerability management and security training.
   **Seen in:** the "Security" or "Trust" page on a SaaS vendor's website.
+
+- **Extras (`package[name]`)** — optional groups of dependencies a package offers, so you install only what you need. Quote the name in zsh, which treats `[ ]` as a search pattern.
+  **Seen in:** `uv add "fastapi[standard]"` and `uv add --dev "testcontainers[rabbitmq]"`.

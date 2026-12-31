@@ -103,3 +103,7 @@ Running automated checks and deploys on GitHub: what CI is, how a workflow is bu
 
 - **Re-runnable jobs** — a job should give the same result when run twice, so a retry or a rollback doesn't fail just because the first run already did its work. The release job checks whether the release exists before creating it. The same idea as idempotency in the API.
   **Seen in:** the release job in `deploy.yml` (shortlink-api).
+
+- **When one CI job is enough** — every job starts on a new machine and repeats the setup, so splitting pays off when jobs are slow, need different permissions, or should report separately. If lint takes under a second and only the tests are slow, one job is simpler and just as fast.
+  **Seen in:** webhook-relay's `checks.yml`, where linting and type checks run just before the tests.
+  **Read more:** [GitHub: Using jobs in a workflow](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-jobs)

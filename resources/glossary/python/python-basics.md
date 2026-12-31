@@ -11,11 +11,39 @@ Python language features that come up in application code: packages and imports,
 - **Generator and `yield`** — a function containing `yield` returns a generator: calling it runs up to the first `yield`, hands back a value and pauses; resuming continues after that line. Frameworks use this to wrap work, such as pytest fixtures (setup, `yield`, teardown) and `contextlib.contextmanager`.
   **Seen in:** pytest fixtures that `yield` a resource and clean it up afterwards.
 
+- **`try` / `except` / `else` / `finally`** — `except` runs when a matching error was raised, `else` only when none was, and `finally` every time, so it suits clean-up. A `return` inside `finally` overrides any earlier return and hides errors, so avoid it.
+  **Seen in:** the errors and exceptions chapter of the Python tutorial.
+
 - **Dependency injection** — a function declares what it needs and the caller or framework supplies it, instead of the function constructing it. It makes swapping real collaborators for fakes in tests straightforward.
   **Seen in:** pytest fixtures requested by parameter name; FastAPI's `Depends`.
 
+- **`functools.partial`** — makes a new function from an existing one with some arguments already filled in. It is handy for callbacks, where the caller decides which arguments it will pass.
+  **Seen in:** `partial(int, base=2)` in the Python `functools` documentation.
+  **Read more:** [Python: functools.partial](https://docs.python.org/3/library/functools.html#functools.partial)
+
 - **Type checker** — a tool (mypy, pyright, ty) that reads type hints and reports mismatches before the code runs. Python itself ignores hints at run time, so without a checker a `Protocol` or `-> str` is documentation that nothing enforces: a missing method only shows up as a crash on the request that needs it. Run one in pre-commit and CI like the linter.
   **Seen in:** `uv run ty check` in shortlink-api's pre-commit hooks and lint workflow; its `get_repo() -> LinkRepository`, the line a checker would flag if the repository lost a method.
+
+- **`nonlocal`** — an inner function can read the outer function's variables, but assigning to one creates a new local variable instead. `nonlocal count` says "use the outer one". Without it, `count += 1` raises `UnboundLocalError`.
+  **Seen in:** a counter shared by a function and the callback defined inside it.
+
+- **`help()` and "Go to Definition"** — two quick ways to see what a function accepts. `help(Queue.get)` prints its parameters and docstring; in VS Code, Cmd+click opens its source. Both match the version you have installed, which a website may not.
+  **Seen in:** finding out what `fail=False` does in aio-pika.
+
+- **Lambda** — a small function with no name, written in one line: `lambda x: x * 2` is the same as a `def` that returns `x * 2`. Handy when a function is needed once, as an argument.
+  **Seen in:** `httpx.MockTransport(lambda request: httpx.Response(503))`.
+
+- **Closure** — a function defined inside another one can use the outer function's variables, even when it is called later.
+  **Seen in:** a fake receiver that replies with the `status` its test helper was given.
+
+- **Truthiness and `or`** — in a condition, Python treats `0`, `None`, `""` and empty collections as false, and almost everything else as true. So `x == 1 or 2` is always true: it means `(x == 1) or (2)`. Write `x == 1 or x == 2`, or `x in (1, 2)`.
+  **Seen in:** Ruff's `SIM222` warning, "Use `True` instead of `... or True`".
+
+- **Enum members are truthy** — a plain `Enum` member counts as true in an `if`, whatever its name or value. Changing a function from returning `bool` to an enum silently breaks `if func():`, so compare with the exact member: `if result is Outcome.DELIVERED:`.
+  **Seen in:** replacing a `True`/`False` result with three named outcomes.
+
+- **Multiplying a sequence repeats it** — `(10, 60) * 2` is `(10, 60, 10, 60)`, not `(20, 120)`. Python raises no error, so the mistake shows up later, somewhere else. To multiply each item, loop over them.
+  **Seen in:** using the whole `RETRY_DELAYS` tuple where a single `delay` was meant.
 
 - **Type narrowing** — a type checker follows your `if`s. After `if url is None: ... return`, it knows `url` is a `str` below that point, so passing it where a `str` is required is fine. When a branch can fall through with `None` still possible, the checker reports it, often catching a real logic bug rather than a typing nit.
   **Seen in:** ty flagging a database pool created with `url: str | None` in shortlink-api, because one configuration fell through to the pool code.
@@ -40,3 +68,13 @@ Python language features that come up in application code: packages and imports,
 
 - **One dependency per request (dependency caching)** — when several parts of one request ask for the same dependency, FastAPI calls the provider once and hands everyone the same object. So the `rate_limit` dependency and the `create_link` route share one `repo`, one connection and one transaction: the hit, the purge and the new link commit together, or roll back together if the request fails. Like a waiter who takes one order for the whole table instead of opening a new bill for each person.
   **Seen in:** `repo: Repo` in both `rate_limit` and `create_link`; `get_repo` yields one connection per request (shortlink-api).
+
+- **`field(default_factory=list)`** — gives each dataclass object its own new list. A plain `= []` would be shared by all of them, so Python refuses it with an error.
+  **Seen in:** `waits: list[float] = field(default_factory=list)`.
+
+- **Project name vs import name** — repositories and packages usually use hyphens (`my-service`), but Python can't import a name with a hyphen, because it reads it as a minus sign. The folder with the code uses underscores instead (`my_service`).
+  **Seen in:** the `webhook-relay` repository and `from webhook_relay.broker import ...`.
+
+- **`Literal`** — a type that allows only the listed values. Type checkers flag any other value, and Pydantic refuses it when a request arrives.
+  **Seen in:** `type: Literal["payment.received"]`.
+  **Read more:** [Python: Literal](https://docs.python.org/3/library/typing.html#typing.Literal)

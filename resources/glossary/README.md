@@ -12,9 +12,9 @@ Short definitions of software and data engineering terms. Each entry has a defin
 ## Engineering
 
 - [API design](engineering/api-design.md) — routing, validation, status codes, pagination, versioning and idempotency for HTTP APIs.
-- [Concurrency](engineering/concurrency.md) — data races and the locks that prevent them.
+- [Concurrency](engineering/concurrency.md) — data races, the locks that prevent them, and the event loop.
 - [Containers](engineering/containers.md) — images, Docker Compose, volumes and init scripts for local services.
-- [Deployment](engineering/deployment.md) — platforms, entrypoints, secrets, regions and the safe order of deploy steps.
+- [Deployment](engineering/deployment.md) — platforms, entrypoints, secrets, regions, the safe order of deploy steps and graceful shutdown.
 - [Engineering practices](engineering/practices.md) — simplicity principles, early feedback, reviewable changes and design for safe change.
 - [GitHub Actions](engineering/github-actions.md) — CI, workflow building blocks, and the branch rules that enforce checks.
 - [Releases and versioning](engineering/releases.md) — semver, changelogs, tags, GitHub Releases and release automation.
@@ -54,6 +54,7 @@ Short definitions of software and data engineering terms. Each entry has a defin
 ```
 - **Term** — one or two sentences defining it.
   **Seen in:** a real place to observe it.
+  **Read more:** a link to a good source, when there is one.
 ```
 
 New terms go in the file for their topic. Add a new file, and link it above,
