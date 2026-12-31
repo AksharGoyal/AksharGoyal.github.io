@@ -7,7 +7,7 @@
     <title>Payments that survive a crash - Akshar Goyal</title>
     <meta
       name="description"
-      content="Send 200 made-up payments through RabbitMQ, crash the program delivering them, and see that the balance is still exact."
+      content="Send made-up payments through RabbitMQ, crash the program delivering them, and see that the balance is still exact."
     />
     <link
       rel="canonical"
@@ -19,7 +19,7 @@
     <meta property="og:title" content="Payments that survive a crash" />
     <meta
       property="og:description"
-      content="Crash the program delivering 200 made-up payments, and see that the balance is still exact."
+      content="Crash the program delivering made-up payments, and see that the balance is still exact."
     />
     <meta
       property="og:url"
@@ -60,7 +60,7 @@
       <main id="main">
         <h1>Payments that survive a crash</h1>
         <p>
-          Send 200 made-up payments of $1, then crash the program that delivers
+          Send made-up payments of $1, then crash the program that delivers
           them. Some payments get delivered twice, but each one is counted once.
         </p>
 
@@ -71,31 +71,105 @@
         </noscript>
 
         <!-- The script turns the buttons on when the demo is ready -->
-        <div class="settings">
-          <label for="prefetch">Payments the worker holds at once</label>
-          <input
-            id="prefetch"
-            type="range"
-            min="1"
-            max="20"
-            value="5"
-            disabled
-          />
-          <output id="prefetch-value" for="prefetch">5</output>
-          <label class="check"
-            ><input id="broken" type="checkbox" disabled /> Add a broken
-            payment</label
+        <fieldset class="scenarios">
+          <legend>What to try</legend>
+          <label
+            ><input
+              type="radio"
+              name="scenario"
+              value="crash"
+              checked
+              disabled
+            />
+            Crash a worker</label
           >
+          <label
+            ><input type="radio" name="scenario" value="compare" disabled />
+            Compare pull and push</label
+          >
+        </fieldset>
+
+        <div id="crash-panel">
+          <div class="settings">
+            <label for="count">Payments to send</label>
+            <input
+              id="count"
+              type="range"
+              min="50"
+              max="1000"
+              step="50"
+              value="200"
+              disabled
+            />
+            <output id="count-value" for="count">200</output>
+          </div>
+          <div class="settings">
+            <label for="prefetch">Payments the worker holds at once</label>
+            <input
+              id="prefetch"
+              type="range"
+              min="1"
+              max="20"
+              value="5"
+              disabled
+            />
+            <output id="prefetch-value" for="prefetch">5</output>
+          </div>
+          <div class="settings">
+            <label class="check"
+              ><input id="broken" type="checkbox" disabled /> Add a broken
+              payment</label
+            >
+          </div>
+          <p id="estimate" class="hint"></p>
+          <div class="actions">
+            <button id="send" type="button" disabled>Send 200 payments</button>
+            <button id="crash" type="button" class="secondary" disabled>
+              Crash the worker
+            </button>
+            <button id="offline" type="button" class="secondary" disabled>
+              Take the ledger offline
+            </button>
+          </div>
         </div>
 
-        <div class="actions">
-          <button id="send" type="button" disabled>Send 200 payments</button>
-          <button id="crash" type="button" class="secondary" disabled>
-            Crash the worker
-          </button>
-          <button id="offline" type="button" class="secondary" disabled>
-            Take the ledger offline
-          </button>
+        <div id="compare-panel" hidden>
+          <p>
+            Both runs send the same 40 payments, one by one, over about 20
+            seconds. With pull, the worker asks RabbitMQ for a payment, and
+            waits a second if there is none. With push, RabbitMQ sends each
+            payment as soon as it arrives.
+          </p>
+          <div class="actions">
+            <button id="run-pull" type="button" disabled>Run with pull</button>
+            <button id="run-push" type="button" disabled>Run with push</button>
+          </div>
+          <table class="results">
+            <thead>
+              <tr>
+                <th scope="col">Measured</th>
+                <th scope="col">Pull</th>
+                <th scope="col">Push</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Typical wait</th>
+                <td id="pull-typical">Not run</td>
+                <td id="push-typical">Not run</td>
+              </tr>
+              <tr>
+                <th scope="row">Longest wait</th>
+                <td id="pull-longest">Not run</td>
+                <td id="push-longest">Not run</td>
+              </tr>
+              <tr>
+                <th scope="row">Asked and got nothing</th>
+                <td id="pull-empty">Not run</td>
+                <td id="push-empty">Not run</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
 
         <p id="message" role="status"></p>
@@ -106,6 +180,7 @@
             <h2 id="queue-title">RabbitMQ queue</h2>
             <p><strong id="waiting">0</strong> waiting</p>
             <div id="queue" class="squares" aria-hidden="true"></div>
+            <p id="scale" class="note" hidden></p>
           </section>
 
           <section class="stop" aria-labelledby="worker-title">
@@ -123,11 +198,8 @@
           <section class="stop" aria-labelledby="ledger-title">
             <h2 id="ledger-title">Ledger</h2>
             <p>
-              <strong id="saved">$0</strong> of $200<span
-                id="offline-note"
-                hidden
-                >, offline</span
-              >
+              <strong id="saved">$0</strong> of <span id="goal">$200</span
+              ><span id="offline-note" hidden>, offline</span>
             </p>
             <div id="ledger" class="squares" aria-hidden="true"></div>
             <p class="note"><strong id="repeats">0</strong> repeats skipped</p>
@@ -160,6 +232,16 @@
             payment for 10 seconds before the worker tries it again. A payment
             the ledger can never accept goes to a separate queue, so it doesn't
             hold up the rest.
+          </p>
+        </section>
+
+        <section aria-labelledby="push-title">
+          <h2 id="push-title">Why push is faster</h2>
+          <p>
+            A worker that pulls sleeps when it finds nothing, and a payment that
+            arrives meanwhile has to wait until it asks again. Asking more often
+            shortens the wait, but more of its requests find nothing. With push,
+            the worker never has to ask.
           </p>
         </section>
       </main>
