@@ -71,10 +71,30 @@
         </noscript>
 
         <!-- The script turns the buttons on when the demo is ready -->
+        <div class="settings">
+          <label for="prefetch">Payments the worker holds at once</label>
+          <input
+            id="prefetch"
+            type="range"
+            min="1"
+            max="20"
+            value="5"
+            disabled
+          />
+          <output id="prefetch-value" for="prefetch">5</output>
+          <label class="check"
+            ><input id="broken" type="checkbox" disabled /> Add a broken
+            payment</label
+          >
+        </div>
+
         <div class="actions">
           <button id="send" type="button" disabled>Send 200 payments</button>
           <button id="crash" type="button" class="secondary" disabled>
             Crash the worker
+          </button>
+          <button id="offline" type="button" class="secondary" disabled>
+            Take the ledger offline
           </button>
         </div>
 
@@ -92,12 +112,23 @@
             <h2 id="worker-title">Worker</h2>
             <p><strong id="worker">Not started</strong></p>
             <div id="slots" class="squares slots" aria-hidden="true"></div>
-            <p class="note">Holds up to 5 payments at a time</p>
+            <p id="retry" class="side-queue">
+              <strong id="retrying">0</strong> waiting to retry
+            </p>
+            <p id="dead" class="side-queue">
+              <strong id="failed">0</strong> failed
+            </p>
           </section>
 
           <section class="stop" aria-labelledby="ledger-title">
             <h2 id="ledger-title">Ledger</h2>
-            <p><strong id="saved">$0</strong> of $200</p>
+            <p>
+              <strong id="saved">$0</strong> of $200<span
+                id="offline-note"
+                hidden
+                >, offline</span
+              >
+            </p>
             <div id="ledger" class="squares" aria-hidden="true"></div>
             <p class="note"><strong id="repeats">0</strong> repeats skipped</p>
           </section>
@@ -113,15 +144,22 @@
         <section aria-labelledby="why-title">
           <h2 id="why-title">Why the balance is right</h2>
           <p>
-            The worker takes up to five payments at a time from a RabbitMQ queue
-            and delivers each one to a ledger. It tells RabbitMQ when a payment
-            is done, and only then does RabbitMQ remove it.
+            The worker takes a few payments at a time from a RabbitMQ queue and
+            delivers each one to a ledger. It tells RabbitMQ when a payment is
+            done, and only then does RabbitMQ remove it.
           </p>
           <p>
             The crash button kills the worker, so it can't report the payments
             it was holding. RabbitMQ gives them to the next worker, which
             delivers them again. The ledger already has their IDs, so it doesn't
             add them a second time.
+          </p>
+          <p>
+            Holding more payments at once is faster, but a crash then repeats
+            more of them. If the ledger is offline, RabbitMQ keeps each refused
+            payment for 10 seconds before the worker tries it again. A payment
+            the ledger can never accept goes to a separate queue, so it doesn't
+            hold up the rest.
           </p>
         </section>
       </main>

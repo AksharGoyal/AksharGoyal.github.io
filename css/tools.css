@@ -133,6 +133,25 @@
   padding-block-end: 0;
 }
 
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-block-start: var(--space-4);
+}
+
+.settings input {
+  accent-color: var(--color-link);
+}
+
+.settings output {
+  min-width: 2ch;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--color-heading);
+}
+
 /* The path of a payment: queue, worker, ledger */
 .stage {
   position: relative;
@@ -185,6 +204,27 @@
 .slots {
   grid-template-columns: repeat(5, 1.75rem);
   gap: var(--space-2);
+}
+
+.stage .side-queue {
+  width: fit-content;
+  margin-block: var(--space-3) 0;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--color-muted) 45%, transparent);
+  border-radius: 2px;
+}
+
+.stage .side-queue.is-active {
+  border-color: var(--color-repeat);
+}
+
+.side-queue.is-active strong,
+#offline-note {
+  color: var(--color-repeat);
+}
+
+.is-offline #ledger span:not(.is-full) {
+  border: 1px dashed var(--color-repeat);
 }
 
 /* A killed worker: broken outline, nothing in its hands */
