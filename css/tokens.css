@@ -9,6 +9,7 @@
   --color-muted: #475569;
   --color-link: #0f766e;
   --color-accent: #0369a1;
+  --color-repeat: #b45309;
   --color-timeline-meta: var(--color-text);
   --glow-1: #99f6e4;
   --glow-2: #bae6fd;
@@ -62,6 +63,7 @@
     --color-muted: #8892b0;
     --color-link: #5eead4;
     --color-accent: #7dd3fc;
+    --color-repeat: #fbbf24;
     --glow-1: #134e4a;
     --glow-2: #1e3a8a;
     --glow-3: #312e81;

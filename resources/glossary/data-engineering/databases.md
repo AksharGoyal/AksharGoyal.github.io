@@ -25,6 +25,7 @@ Storing data in a relational database, with Postgres as the example: tables and 
 
 - **`INSERT ... ON CONFLICT DO NOTHING`** — an insert that skips the row, without an error, when it would break a `UNIQUE` or primary key constraint. The cursor's `rowcount` says what happened: `1` means inserted, `0` means the key was taken. The check and the insert happen in one statement, so it closes a check-then-act race. The variant `ON CONFLICT DO UPDATE` is an upsert.
   **Seen in:** `PostgresLinkRepository.add` in shortlink-api returning `result.rowcount == 1`.
+  **Read more:** [SQLite: UPSERT](https://sqlite.org/lang_upsert.html)
 
 - **Shared counters in the database (fixed window)** — a rate limit needs one count that every replica sees, so it lives in the database, not in each process's memory. A *fixed window* counts per client per period (say per minute): `INSERT ... ON CONFLICT (ip, window_start) DO UPDATE SET count = count + 1 RETURNING count` adds one and reads the new total in a single atomic statement, so two simultaneous requests can't both see the old count. Old windows are deleted by a periodic cleanup.
   **Seen in:** the `rate_limits` table in shortlink-api.
@@ -179,3 +180,40 @@ Storing data in a relational database, with Postgres as the example: tables and 
 
 - **What `pg_dump` leaves out** — a dump covers one database, but roles belong to the whole server, so they aren't in it. The dump still mentions them ("this table belongs to `shortlink_migrator`"), so create the roles before restoring, or expect `role ... does not exist` errors. `pg_restore --no-owner` skips the ownership commands, and everything belongs to whoever runs the restore. Like shipping furniture with name tags on it: the tags arrive, the people don't.
   **Seen in:** the two harmless errors about Neon's own `neon_superuser` role when restoring locally (shortlink-api).
+
+- **SQLite** — a database that is a single file, with no server to run. Python includes it as `sqlite3`. Good for one program on one machine; for several servers writing at once, use something like Postgres.
+  **Seen in:** `sqlite3.connect("ledger.db")`, or `":memory:"` for a temporary one in a test.
+  **Read more:** [SQLite: When to use it](https://sqlite.org/whentouse.html)
+
+- **Store money as whole cents** — keep $10.50 as the integer `1050`. Decimal fractions can't be stored exactly in a float: in Python, `0.1 + 0.2` gives `0.30000000000000004`, and small errors add up.
+  **Seen in:** a `cents INTEGER` column.
+  **Read more:** [Python: Floating-point arithmetic](https://docs.python.org/3/tutorial/floatingpoint.html)
+
+- **Derived value vs stored value** — work a number out from the records (a balance as the sum of payments) instead of saving it separately. A saved copy can drift away from the records; a derived one can't. Save a copy only when working it out becomes too slow.
+  **Seen in:** `SELECT SUM(cents) FROM payments WHERE customer = ?`.
+
+- **Query parameters (`?`)** — placeholders in SQL, with the values passed separately. The database treats them only as values, so text from a user can't change the query. Building SQL with an f-string allows that, which is called SQL injection.
+  **Seen in:** `db.execute("... WHERE customer = ?", (customer,))`.
+  **Read more:** [Python: sqlite3 placeholders](https://docs.python.org/3/library/sqlite3.html#sqlite3-placeholders)
+
+- **`UNIQUE` vs `PRIMARY KEY`** — both refuse duplicates. A primary key also says "this is what identifies the row", and there is only one per table. A `UNIQUE` column still allows several empty (`NULL`) values.
+  **Seen in:** an event ID used as the primary key, so a repeated event can't be saved twice.
+
+- **`STRICT` tables (SQLite)** — by default, SQLite lets you store text in an `INTEGER` column. Adding `STRICT` after the column list makes it refuse the wrong type, as most other databases do.
+  **Seen in:** `CREATE TABLE payments (...) STRICT`.
+  **Read more:** [SQLite: STRICT tables](https://sqlite.org/stricttables.html)
+
+- **Database connection** — the open link a program uses to talk to a database. Queries go through it, and it should be closed at the end.
+  **Seen in:** `db = sqlite3.connect("ledger.db")`, then `db.execute(...)`.
+
+- **`:memory:` (SQLite)** — a special name that SQLite recognises. Instead of opening a file, it keeps the database in the computer's memory. Each connection gets its own empty database, which disappears when the connection closes, so tests don't affect each other.
+  **Seen in:** `sqlite3.connect(":memory:")` in a doctest.
+  **Read more:** [SQLite: In-memory databases](https://sqlite.org/inmemorydb.html)
+
+- **`COALESCE`** — returns the first value that isn't `NULL`. `SUM` of no rows is `NULL`, not 0, so `COALESCE(SUM(cents), 0)` gives 0 for a customer with no payments.
+  **Seen in:** a balance query.
+  **Read more:** [SQLite: coalesce](https://sqlite.org/lang_corefunc.html#coalesce)
+
+- **`fetchone()`** — returns the next row of a query's result as a tuple, or `None` if there are no more rows. A query for one number still returns a row, so the number is `row[0]`.
+  **Seen in:** `db.execute("SELECT COUNT(*) FROM payments").fetchone()[0]`.
+  **Read more:** [Python: Cursor.fetchone](https://docs.python.org/3/library/sqlite3.html#sqlite3.Cursor.fetchone)

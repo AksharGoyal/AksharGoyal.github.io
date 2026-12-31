@@ -120,3 +120,23 @@ Who a user is and what they may do, the common attacks on web apps, and the repo
 
   `-d` means decrypt, and `-i` (identity) names the file with the private key.
   **Seen in:** decrypting a backup straight into `pg_restore`, so neither the key nor the readable data is saved to a file (shortlink-api).
+
+- **Webhook signature** — the sender signs each request body with a shared secret (an HMAC) and puts the result in a header. The receiver computes it again and compares, so it knows who sent the request and that nobody changed it.
+  **Seen in:** the `webhook-signature` header in the Standard Webhooks specification.
+  **Read more:** [Standard Webhooks specification](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md)
+
+- **HMAC (hash-based message authentication code)** — mixes a secret key with a message to get a short code. The same key and message always give the same code, and changing either gives a completely different one. It proves who sent a message and that it wasn't changed, but it doesn't hide the message.
+  **Seen in:** `hmac.new(key, message, hashlib.sha256)` in Python.
+  **Read more:** [Python: hmac](https://docs.python.org/3/library/hmac.html)
+
+- **Base64** — a way to write any bytes as plain letters, digits and a few symbols, so they can go in a header or a text file. It isn't encryption: anyone can decode it.
+  **Seen in:** `base64.b64encode(digest).decode()`.
+  **Read more:** [MDN: Base64](https://developer.mozilla.org/en-US/docs/Glossary/Base64)
+
+- **Secret masking** — tools such as chat apps and CI logs replace text that looks like a password or key with dots or stars. A made-up test key can be masked too, so copying it gives you the dots. Building the test key in code avoids that.
+  **Seen in:** `***` in a GitHub Actions log.
+  **Read more:** [GitHub: Using secrets in GitHub Actions](https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions)
+
+- **Replay attack** — capturing a genuine signed request and sending it again. The signature still matches, so the receiver also needs the time inside the signed content, and refuses requests that are too old. Remembering event IDs covers a replay within that time.
+  **Seen in:** the `webhook-timestamp` header in the Standard Webhooks specification.
+  **Read more:** [Standard Webhooks specification](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md)

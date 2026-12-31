@@ -25,7 +25,8 @@ relative.
 
 ```
 index.html      Home page: intro, about, education, experience, projects, skills
-tools/          Small tools, one folder each (tools/shortlink/ shortens links)
+tools/          Small tools, one folder each (tools/shortlink/ shortens links,
+                tools/webhook-relay/ is a live RabbitMQ demo)
 js/             One script per tool or feature
 css/            Design tokens and styles
 assets/         Favicon, link-preview image and self-hosted font
@@ -46,6 +47,10 @@ WEB_ORIGIN=http://localhost:8000 STORAGE=memory uv run fastapi dev src/shortlink
 ```
 
 Then open http://localhost:8000/tools/shortlink/.
+
+`tools/webhook-relay/` calls the live demo of [webhook-relay](https://github.com/AksharGoyal/webhook-relay),
+which only accepts requests from the published site. On localhost the page loads
+but says it can't reach the demo.
 
 ## Checks
 

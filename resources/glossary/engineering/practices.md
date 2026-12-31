@@ -11,6 +11,9 @@ Principles and habits for writing code that stays simple, catching problems earl
 - **Single source of truth** — each fact (a tool version, a dependency set) lives in one place that everything else reads. Two copies drift apart. Installing CI dependencies from the same lockfile used locally keeps CI and laptops in agreement.
   **Seen in:** `uv sync --locked` in CI; a local pre-commit hook running `uv run ruff`.
 
+- **Magic number** — a bare number in code whose meaning or source isn't clear, such as `if attempt > 3`. Work it out from the data it depends on, or give it a name, so the two can't drift apart.
+  **Seen in:** `if attempt > len(RETRY_DELAYS)`, which stays right when a delay is added.
+
 - **Duplicated facts in config** — the same value written in two config files, such as a minimum Python version in both a version file CI reads and the package metadata. Bump one without the other and CI may fail loudly, which is safe but still two places to edit. Either change both in the same PR, or derive one from the other in a workflow step.
   **Seen in:** shortlink-api's `.python-version` (`3.13`) repeating the floor from `requires-python` in `pyproject.toml`; `uv sync --locked` refuses an unsupported Python.
 
@@ -20,6 +23,9 @@ Principles and habits for writing code that stays simple, catching problems earl
 - **Single responsibility principle (SRP)** — a function or module should do one job and have one reason to change. A function that starts a server, launches a browser, checks the page and prints results has four reasons to change.
   **Seen in:** `a11y.mjs` can split "audit one page" into its own function.
 
+- **Log levels** — a label for how serious a log line is. `INFO` is normal activity, `WARNING` is a problem the program handled, `ERROR` means something was lost or broken and a person should look. Alerts are often set on `ERROR`, so logging real losses at `INFO` hides them.
+  **Seen in:** `logger.info(...)`, `logger.warning(...)` and `logger.error(...)` from Python's `logging` module.
+
 - **Cognitive complexity / arrow code** — the more nested loops and `if`s a block has, the more it pushes right and the harder it is to hold in your head. Cure it with early returns (guard clauses) and by extracting a named function for the inner block.
   **Seen in:** the viewport × scheme loop nested inside the browser loop in `a11y.mjs`.
 
@@ -28,6 +34,9 @@ Principles and habits for writing code that stays simple, catching problems earl
 
 - **Resource leak** — acquiring something (a browser process, a server, a file handle) and never releasing it. Pair every acquire with a release that always runs, such as `finally`.
   **Seen in:** `browser.close()` in the `finally` of `a11y.mjs`.
+
+- **Resource ownership** — the code that opens a shared resource (a connection, a client, a file) is the code that closes it. Code that only borrows it must not, or other users are left with a closed one.
+  **Seen in:** an HTTP client opened once at startup and passed to every function that needs it.
 
 - **Fail loudly on bad input** — reject input that makes no sense instead of silently substituting a default. Quiet correction hides bugs in the caller; a clear error surfaces them where they start.
   **Seen in:** a `422` for `limit=0` on a list endpoint.
@@ -53,6 +62,21 @@ Principles and habits for writing code that stays simple, catching problems earl
 - **Shift left** — catch problems earlier in the pipeline (editor, then commit, then CI, then production) because they are cheaper to fix there.
   **Seen in:** a formatter on save, a linter on commit and tests on every pull request.
 
+- **Function design recipe** — write a function's examples, signature and description before its body, then test it. In Python, type hints are the signature, and the docstring holds the description, any preconditions and `>>>` examples.
+  **Seen in:** a docstring that starts "Return True if and only if ...".
+
+- **Precondition** — something that must already be true when a function is called. The caller is responsible for it; the function doesn't check.
+  **Seen in:** a `Preconditions:` list in a docstring.
+
+- **Doctest** — an example in a docstring, written as it would look in the Python shell, that a tool can run to check the answer still matches. Best for small functions with no outside dependencies. An example that can't run can go out of date unnoticed.
+  **Seen in:** `>>> is_even(4)` followed by `True`; `pytest --doctest-modules`.
+
+- **Module docstring** — a string on the first line of a Python file that says what the file is for. Unlike a `#` comment, Python keeps it: `help(module)` shows it, and it is stored in `module.__doc__`. A *module* is simply one `.py` file.
+  **Seen in:** Ruff's `D100` rule, which requires one in every public module.
+
+- **Docstring rules in a linter** — a linter can require docstrings, but it can only check that one exists, not that it is useful. Leave out what the signature already says.
+  **Seen in:** `extend-select = ["D103"]` under `[tool.ruff.lint]`.
+
 - **Git hooks** — scripts git runs at fixed points, such as `pre-commit` and `commit-msg`. They live in `.git/hooks`, which is not cloned, so tools such as husky install them for each clone. Anyone can skip them with `--no-verify`, so they give fast feedback and CI is the real gate.
   **Seen in:** `ls .git/hooks` in any repo shows the `.sample` files.
 
@@ -64,6 +88,9 @@ Principles and habits for writing code that stays simple, catching problems earl
 
 - **Automation needs a gate it can't skip** — a bot that changes code (dependency updates, formatters) is only safe behind a required check. Put the gate in place before turning the bot on.
   **Seen in:** a branch ruleset requiring CI, set up before Dependabot.
+
+- **`pass_filenames` (pre-commit)** — by default, pre-commit adds the changed files to the end of each command. Turn it off for tools that need the whole project, such as a type checker, because a change in one file can cause an error in another.
+  **Seen in:** `pass_filenames: false` on a type-checking hook.
 
 - **One concern per pull request** — keep unrelated changes (a CI workflow, a pre-commit setup, a feature) in separate PRs. Each is easier to review, its title and changelog line say one thing, and it can be reverted without undoing the others.
   **Seen in:** separate `ci/`, `chore/` and `feat/` branches.
@@ -82,6 +109,9 @@ Principles and habits for writing code that stays simple, catching problems earl
 
 - **Reusing a branch after a squash merge** — squashing creates a new commit on the target branch, so the original commits left on the source branch look like separate edits to the same lines, and the next PR conflicts. Start new work from the updated target branch; to recover, `git rebase --onto origin/main <last-merged-commit>` replays only the newer commits, followed by `git push --force-with-lease`.
   **Seen in:** a second PR from an already squash-merged branch showing "This branch has conflicts".
+
+- **`git stash`** — puts uncommitted changes aside so you can switch branches, and `git stash pop` brings them back. Git refuses to switch when that would overwrite an uncommitted change, so nothing is lost by accident.
+  **Seen in:** the error "Your local changes to the following files would be overwritten by checkout".
 
 - **`--force-with-lease`** — a force push that refuses to overwrite the remote branch if it changed since you last fetched. It rewrites your own branch after a rebase without silently discarding someone else's commits.
   **Seen in:** `git push --force-with-lease` after rebasing a feature branch.
@@ -127,3 +157,25 @@ Principles and habits for writing code that stays simple, catching problems earl
 
 - **Formatters check code inside docs too** — ruff also formats Python code blocks inside Markdown files, so a docs-only change can fail the format check. A pre-commit hook limited to `types: [python]` never looks at `.md` files and lets it through; CI's `ruff format --check` runs on everything and catches it. Give the hook the same reach as CI (`types_or: [python, markdown]`) so the failure shows up on your machine first.
   **Seen in:** glossary code examples with hand-aligned comments failing `Lint / lint` on a Markdown-only PR (shortlink-api).
+
+- **Fork** — your own copy of someone else's repo. You push a branch there, then open a pull request asking the original project to take it, so you never need write access to theirs.
+  **Seen in:** `gh repo fork owner/repo --clone`.
+
+- **Checks waiting for approval** — on many open source projects, a maintainer must allow CI to run on a new contributor's pull request, because CI runs the contributor's code. Waiting is normal.
+  **Seen in:** the `action_required` status in GitHub Actions.
+
+- **reStructuredText (`.rst`) and Sphinx** — `.rst` is a text format like Markdown, common in Python projects. Sphinx turns those files into a documentation site, and can pull in docstrings and run their examples.
+  **Seen in:** `sphinx-build -b doctest docs docs/_build`.
+
+- **Which email a commit shows** — every commit carries an email that anyone can read in a public repo. Git takes it from your config, which can differ by folder. Merging on the GitHub website uses your account's email setting instead.
+  **Seen in:** `[includeIf "gitdir:~/personal/"]` in `~/.gitconfig`, and "Keep my email addresses private" on GitHub.
+
+- **In-memory state** — data kept in a program's variables instead of a database. It is simple and fast, but it disappears on a restart, and two copies of the program don't share it. Fine for short-lived data that nobody would miss.
+  **Seen in:** the progress of a demo run that only matters while someone is watching.
+
+- **Name a repeated value** — when the same text or number must match in two places, give it a name and use that in both. Otherwise someone changes one copy and forgets the other.
+  **Seen in:** an error message used both in the API docs and in the error itself.
+
+- **Spike** — a small throwaway program that answers one risky question before the real work starts, such as "does this host allow it?". Keep the answer and delete the code.
+  **Seen in:** a tiny app deployed only to check that a free host lets it start and kill another process.
+  **Read more:** [Wikipedia: Spike (software development)](https://en.wikipedia.org/wiki/Spike_\(software_development\))

@@ -5,6 +5,9 @@ Running services such as Postgres in Docker for local development.
 - **Container and image** — an *image* is a packaged, read-only filesystem plus a start command (`postgres:18`); a *container* is a running instance of it, isolated from your machine. Pin the image to a major version so it doesn't jump to a new major by itself.
   **Seen in:** `image: postgres:18` in shortlink-api's `compose.yaml`.
 
+- **Image tags (`v1.0.0`, `latest`)** — labels that point at an image; one image can carry several. A release usually gets a full version tag (`1.0.0`), often moving ones (`1.0`, `1`), and `latest`. `latest` is only a default name, not a promise of the newest image, and it moves only when someone pushes it. Deploy the full version, so you know what is running and can roll back. Like a book: "2nd edition" always means the same text, while "current edition" changes under you.
+  **Seen in:** `postgres:18` in `compose.yaml`, a moving tag that takes 18.x updates but never jumps to 19.
+
 - **Docker Compose** — describes one or more containers in a `compose.yaml` file and starts them together: `docker compose up -d` starts them in the background, `ps` shows status, `logs -f <service>` follows a service's log, `exec <service> <cmd>` runs a command inside it, `down` stops them.
   **Seen in:** `compose.yaml` at the root of shortlink-api.
 
@@ -14,8 +17,17 @@ Running services such as Postgres in Docker for local development.
 - **Port mapping** — `"127.0.0.1:5433:5432"` means "port 5433 on my machine, only on localhost, forwards to port 5432 inside the container". The left side is yours to choose; the right side is what the program listens on. Without the `127.0.0.1:` prefix Docker opens the port to the whole network.
   **Seen in:** `ports:` under the `db` service in shortlink-api.
 
+- **Host, bridge and gateway addresses** — the *host* is the machine running Docker, reached at `localhost` from that machine. Containers sit on a private *bridge* network, each with its own address such as `172.17.0.2`, and reach the outside through its *gateway*, such as `172.17.0.1`. On a Mac, Docker runs inside a small Linux machine, so you normally can't reach a container's own address. Use `localhost` and a published port.
+  **Seen in:** Testcontainers' `get_container_host_ip()` and `get_exposed_port(5672)`.
+
+- **`localhost` inside a container** — each container is its own machine as far as the network is concerned, so `localhost` inside one means that container only. Compose services reach each other by service name, such as `db` or `rabbitmq`.
+  **Seen in:** a connection URL that works on the laptop but fails with "connection refused" inside a container.
+
 - **DNS resolution chain** — a program asks the operating system for a name, the OS asks its configured resolver (a VPN such as Tailscale's MagicDNS, or the router), and that resolver usually forwards to the internet provider's DNS. A failure anywhere in the chain looks the same: `nodename nor servname provided` (macOS) or `Temporary failure in name resolution` (Linux, containers). `dig name @1.1.1.1` asks one server directly, so testing each server in turn finds the broken link; `scutil --dns` lists the Mac's resolvers. Containers use Docker's resolver, which forwards to the host's, so they inherit the same problem, and `docker run --dns 1.1.1.1` bypasses it for one container. Pointing the Mac at a public resolver (`networksetup -setdnsservers Wi-Fi 1.1.1.1 8.8.8.8`; `empty` undoes it) fixes it for everything.
   **Seen in:** an internet provider's DNS refusing Neon's hostnames (`status: REFUSED`) while Cloudflare's `1.1.1.1` answered, which broke psql in Docker, then Alembic on the Mac.
+
+- **`docker compose exec`** — runs a command inside a container that is already running, such as a database's own command-line tool. `docker compose run` starts a new container instead.
+  **Seen in:** `docker compose exec rabbitmq rabbitmqctl list_queues`; `docker compose exec db psql`.
 
 - **Volume** — storage that lives outside the container, so data survives restarts and `docker compose down`. Without one, every restart starts with an empty database. `docker compose down -v` deletes the volume too.
   **Seen in:** `pgdata:/var/lib/postgresql` in shortlink-api.
@@ -56,3 +68,7 @@ Running services such as Postgres in Docker for local development.
 
 - **Tailscale MagicDNS and your own DNS** — Tailscale is a VPN that links work machines into a private network (a *tailnet*). With its DNS option on, it answers lookups for work machine names itself and passes every other name on, usually to whatever DNS your computer was already set to. So setting DNS on your computer and Tailscale work together: work names go through Tailscale, everything else through your chosen DNS. An encrypted-DNS profile tries to take over all lookups and can break the work names. Like a company switchboard: internal extensions go through reception, outside calls use your own phone line.
   **Seen in:** choosing "set DNS on your computer" over an encrypted-DNS profile on a Mac that also uses Tailscale.
+
+- **Do you need a Dockerfile?** — a Dockerfile builds an image of *your* app; a Compose file can simply run images other people have made. If the host builds the app from your source code, you may not need a Dockerfile at all.
+  **Seen in:** webhook-relay's `compose.yml` runs only RabbitMQ, while FastAPI Cloud builds the app from `pyproject.toml`.
+  **Read more:** [Docker: Dockerfile overview](https://docs.docker.com/build/concepts/dockerfile/)

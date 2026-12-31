@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- Document basics -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Payments that survive a crash - Akshar Goyal</title>
+    <meta
+      name="description"
+      content="Send 200 made-up payments through RabbitMQ, crash the program delivering them, and see that the balance is still exact."
+    />
+    <link
+      rel="canonical"
+      href="https://akshargoyal.github.io/tools/webhook-relay/"
+    />
+
+    <!-- Link previews -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Payments that survive a crash" />
+    <meta
+      property="og:description"
+      content="Crash the program delivering 200 made-up payments, and see that the balance is still exact."
+    />
+    <meta
+      property="og:url"
+      content="https://akshargoyal.github.io/tools/webhook-relay/"
+    />
+    <meta
+      property="og:image"
+      content="https://akshargoyal.github.io/assets/og-image.jpg"
+    />
+
+    <!-- Icon and browser theme -->
+    <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
+    <meta name="color-scheme" content="light dark" />
+
+    <!-- Styles and script -->
+    <link rel="stylesheet" href="../../css/tokens.css" />
+    <link rel="stylesheet" href="../../css/site.css" />
+    <link rel="stylesheet" href="../../css/tools.css" />
+    <script type="module" src="../../js/webhook-relay.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="glow" aria-hidden="true">
+      <span></span>
+      <span></span>
+      <span></span>
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+
+    <div class="tool tool-wide">
+      <header>
+        <a href="../../">← Akshar Goyal</a>
+      </header>
+
+      <main id="main">
+        <h1>Payments that survive a crash</h1>
+        <p>
+          Send 200 made-up payments of $1, then crash the program that delivers
+          them. Some payments get delivered twice, but each one is counted once.
+        </p>
+
+        <noscript>
+          <p>
+            This demo needs JavaScript, which is turned off in your browser.
+          </p>
+        </noscript>
+
+        <!-- The script turns the buttons on when the demo is ready -->
+        <div class="actions">
+          <button id="send" type="button" disabled>Send 200 payments</button>
+          <button id="crash" type="button" class="secondary" disabled>
+            Crash the worker
+          </button>
+        </div>
+
+        <p id="message" role="status"></p>
+
+        <!-- One square per payment, added by the script -->
+        <div id="stage" class="stage">
+          <section class="stop" aria-labelledby="queue-title">
+            <h2 id="queue-title">RabbitMQ queue</h2>
+            <p><strong id="waiting">0</strong> waiting</p>
+            <div id="queue" class="squares" aria-hidden="true"></div>
+          </section>
+
+          <section class="stop" aria-labelledby="worker-title">
+            <h2 id="worker-title">Worker</h2>
+            <p><strong id="worker">Not started</strong></p>
+            <div id="slots" class="squares slots" aria-hidden="true"></div>
+            <p class="note">Holds up to 5 payments at a time</p>
+          </section>
+
+          <section class="stop" aria-labelledby="ledger-title">
+            <h2 id="ledger-title">Ledger</h2>
+            <p><strong id="saved">$0</strong> of $200</p>
+            <div id="ledger" class="squares" aria-hidden="true"></div>
+            <p class="note"><strong id="repeats">0</strong> repeats skipped</p>
+          </section>
+        </div>
+
+        <section aria-labelledby="log-title">
+          <h2 id="log-title">What is happening</h2>
+          <ol id="log" class="log">
+            <li>Nothing yet. Send the payments to start.</li>
+          </ol>
+        </section>
+
+        <section aria-labelledby="why-title">
+          <h2 id="why-title">Why the balance is right</h2>
+          <p>
+            The worker takes up to five payments at a time from a RabbitMQ queue
+            and delivers each one to a ledger. It tells RabbitMQ when a payment
+            is done, and only then does RabbitMQ remove it.
+          </p>
+          <p>
+            The crash button kills the worker, so it can't report the payments
+            it was holding. RabbitMQ gives them to the next worker, which
+            delivers them again. The ledger already has their IDs, so it doesn't
+            add them a second time.
+          </p>
+        </section>
+      </main>
+
+      <footer>
+        <p>
+          No real money is involved. Everyone shares this demo, and its balance
+          goes back to $0 when it has been idle for a while. See the
+          <a
+            href="https://github.com/AksharGoyal/webhook-relay"
+            target="_blank"
+            rel="noopener"
+            >source code</a
+          >.
+        </p>
+      </footer>
+    </div>
+  </body>
+</html>

@@ -40,3 +40,6 @@ How fast a page loads and responds: Core Web Vitals and the techniques that impr
 
 - **`preconnect` / `dns-prefetch` / `preload`** — resource hints. Warm a connection early / resolve DNS early / fetch a critical asset early.
   **Seen in:** `<link rel="preconnect" href="https://fonts.gstatic.com">` in nearly every site's `<head>`.
+
+- **Static page vs server-rendered page** — a static page is a ready-made file that any host can send at once; JavaScript then fetches the changing parts from an API. A server-rendered page is built by the server on each request, with a template tool such as Jinja, so it can't appear until that server is awake.
+  **Seen in:** a demo page on GitHub Pages that loads instantly while its API is still waking up.

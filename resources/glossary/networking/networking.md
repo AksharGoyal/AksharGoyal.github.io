@@ -11,6 +11,9 @@ How data moves between browsers and servers: connections, HTTP messages, caching
 - **RTT (Round-Trip Time)** — one request→response cycle. Latency, not bandwidth, dominates page load.
   **Seen in:** `ping google.com` in your terminal. ~20ms local, ~250ms intercontinental.
 
+- **Timeout per stage vs total** — many HTTP clients apply a timeout to each stage (connecting, sending, each wait for data), not to the whole call. A call with a 10-second timeout can therefore take longer than 10 seconds. A hard limit needs a separate overall timeout.
+  **Seen in:** the timeouts page of the httpx documentation; `asyncio.timeout()` for an overall limit.
+
 - **DNS lookup → TCP handshake → TLS handshake** — three round-trip stages before any HTTP byte moves.
   **Seen in:** DevTools Network → any request → Timing tab shows each stage broken out by ms.
 
