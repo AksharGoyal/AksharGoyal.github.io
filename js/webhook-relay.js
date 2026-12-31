@@ -13,8 +13,9 @@ const estimate = document.querySelector("#estimate");
 const scenarioInputs = document.querySelectorAll("[name=scenario]");
 const crashPanel = document.querySelector("#crash-panel");
 const comparePanel = document.querySelector("#compare-panel");
-const pullButton = document.querySelector("#run-pull");
-const pushButton = document.querySelector("#run-push");
+const lanes = document.querySelector("#lanes");
+const laneScale = document.querySelector("#lane-scale");
+const raceButton = document.querySelector("#race");
 const goalText = document.querySelector("#goal");
 const scaleText = document.querySelector("#scale");
 const prefetchInput = document.querySelector("#prefetch");
@@ -44,8 +45,6 @@ let following = false;
 const nothing = { saved: 0, repeats: 0, retrying: 0, failed: 0, online: true };
 let shown = { ...nothing, worker: "Not started" };
 let startedAt = Date.now();
-
-const typicalWaits = {}; // by worker, "pull" or "push"
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -137,7 +136,8 @@ function showScenario(comparing) {
   }
   crashPanel.hidden = comparing;
   comparePanel.hidden = !comparing;
-  stage.classList.toggle("is-comparing", comparing);
+  stage.hidden = comparing;
+  lanes.hidden = !comparing;
 }
 
 // Show the chosen settings, and the shortest time a run with them takes.
@@ -147,22 +147,41 @@ function showSettings() {
   countValue.textContent = number(count);
   prefetchValue.textContent = prefetch;
   sendButton.textContent = `Send ${number(count)} payments`;
+  raceButton.textContent = `Send ${number(count)} payments to each`;
   const seconds = Math.ceil((count * DELIVERY) / prefetch) + 1;
   estimate.textContent = `This run takes at least ${seconds} seconds.`;
 }
 
-// Put what a comparison run has measured so far in the table.
-function showResults(status) {
-  const worker = status.pull ? "pull" : "push";
-  const cells = {
-    typical: `${number(status.typical_wait_ms)} ms`,
-    longest: `${number(status.longest_wait_ms)} ms`,
-    empty: status.empty_asks,
-  };
-  for (const [name, text] of Object.entries(cells)) {
-    document.querySelector(`#${worker}-${name}`).textContent = text;
+// Show how far each worker of a comparison is, and what it has measured.
+function showComparison(status) {
+  const total = countOf(status);
+  const each = Math.ceil(total / MAX_SQUARES);
+  const size = Math.ceil(total / each);
+  const arrived = total - status.arriving;
+  laneScale.hidden = each === 1;
+  laneScale.textContent = `Each square is ${each} payments.`;
+  for (const name of ["pull", "push"]) {
+    const lane = status[name];
+    const { delivered } = lane;
+    const texts = {
+      delivered: number(delivered),
+      waiting: number(arrived - delivered),
+      typical: `${number(lane.typical_wait_ms)} ms`,
+      longest: `${number(lane.longest_wait_ms)} ms`,
+      empty: number(lane.empty_asks ?? 0),
+    };
+    for (const [part, text] of Object.entries(texts)) {
+      document.querySelector(`#${name}-${part}`).textContent = text;
+    }
+    const squares = document.querySelector(`#${name}-squares`);
+    drawSquares(squares, size);
+    const full = delivered === total ? size : Math.floor(delivered / each);
+    const held = Math.ceil((arrived - delivered) / each);
+    [...squares.children].forEach((square, index) => {
+      square.classList.toggle("is-full", index < full);
+      square.classList.toggle("is-held", index >= full && index < full + held);
+    });
   }
-  typicalWaits[worker] = cells.typical;
 }
 
 // Lock the settings during a run, and the other buttons outside one.
@@ -174,8 +193,7 @@ function updateControls(status) {
     prefetchInput,
     brokenInput,
     sendButton,
-    pullButton,
-    pushButton,
+    raceButton,
   ]) {
     control.disabled = following;
   }
@@ -220,6 +238,12 @@ function noteChanges(now) {
 
 // Show the latest run, and animate what changed since the last look.
 function show(status) {
+  showScenario(status.comparing ?? false);
+  if (status.comparing) {
+    showComparison(status);
+    updateControls(status);
+    return;
+  }
   const started = status.sent > 0;
   const total = countOf(status);
   const each = Math.ceil(total / MAX_SQUARES); // payments per square
@@ -237,7 +261,6 @@ function show(status) {
   const queued = started
     ? Math.max(0, status.waiting - now.retrying - (status.arriving ?? 0))
     : 0;
-  showScenario(status.comparing ?? false);
   drawSquares(queue, size);
   drawSquares(ledger, size);
   drawSquares(
@@ -287,8 +310,7 @@ function show(status) {
   );
   fill(
     slots,
-    // A worker that pulls holds nothing while payments wait for it to ask.
-    (index) => status.worker_running && !status.pull && index < queued,
+    (index) => status.worker_running && index < queued,
     () => 0,
   );
 
@@ -307,7 +329,6 @@ function show(status) {
   stage.classList.toggle("is-stopped", now.worker === "Stopped");
   stage.classList.toggle("is-offline", !now.online);
   stage.classList.toggle("has-repeats", now.repeats > 0);
-  if (status.comparing) showResults(status);
   shown = now;
   updateControls(status);
 }
@@ -317,13 +338,7 @@ function summary(status) {
   const repeats = Math.max(0, status.repeats - earlierRepeats);
   const total = `$${number(countOf(status))}`;
   if (status.comparing) {
-    const { pull, push } = typicalWaits;
-    if (pull && push) {
-      return `A payment typically waited ${pull} with pull, and ${push} with push.`;
-    }
-    return pull
-      ? `With pull, a payment typically waited ${pull}. Now run it with push.`
-      : `With push, a payment typically waited ${push}. Now run it with pull.`;
+    return `A payment typically waited ${number(status.pull.typical_wait_ms)} ms with pull, and ${number(status.push.typical_wait_ms)} ms with push.`;
   }
   if (crashes === 0 && usedOffline) {
     return `The ledger was offline for a while, and the balance still grew by exactly ${total}.`;
@@ -364,7 +379,8 @@ async function followRun() {
       await wait(1000); // the last repeats can arrive just after the last save
       const final = await getStatus();
       show(final);
-      note(`Every payment is saved: exactly $${number(countOf(final))}.`);
+      const saved = countOf(final) * (final.comparing ? 2 : 1);
+      note(`Every payment is saved: exactly $${number(saved)}.`);
       return summary(final);
     }
     if (status.waiting !== last.waiting) {
@@ -372,7 +388,7 @@ async function followRun() {
     } else if (Date.now() - last.changedAt > 60_000) {
       return "This run is taking longer than usual. Reload the page to check on it.";
     }
-    await wait(POLL);
+    await wait(status.comparing ? POLL / 2 : POLL);
   }
 }
 
@@ -448,21 +464,14 @@ sendButton.addEventListener("click", () => {
   );
 });
 
-pullButton.addEventListener("click", () =>
+raceButton.addEventListener("click", () => {
+  const count = number(Number(countInput.value));
   startRun(
-    "/comparisons?pull=true",
-    "A worker that asks for payments is starting.",
-    "The worker asks for a payment, and sleeps for a second when there is none.",
-  ),
-);
-
-pushButton.addEventListener("click", () =>
-  startRun(
-    "/comparisons?pull=false",
-    "A worker that is sent payments is starting.",
-    "RabbitMQ sends the worker each payment as soon as it arrives.",
-  ),
-);
+    `/comparisons?count=${countInput.value}`,
+    `Each worker will get ${count} payments, once both have started.`,
+    "The payments are arriving. The amber ones are waiting for a worker.",
+  );
+});
 
 crashButton.addEventListener("click", async () => {
   crashing = true;
@@ -504,6 +513,8 @@ offlineButton.addEventListener("click", async () => {
 async function start() {
   drawSquares(queue, MAX_SQUARES);
   drawSquares(ledger, MAX_SQUARES);
+  drawSquares(document.querySelector("#pull-squares"), MAX_SQUARES);
+  drawSquares(document.querySelector("#push-squares"), MAX_SQUARES);
   drawSquares(slots, Number(prefetchInput.value));
   showSettings();
   const waking = setTimeout(() => {

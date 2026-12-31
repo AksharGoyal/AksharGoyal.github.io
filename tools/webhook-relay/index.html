@@ -89,20 +89,21 @@
           >
         </fieldset>
 
+        <div class="settings">
+          <label for="count">Payments to send</label>
+          <input
+            id="count"
+            type="range"
+            min="50"
+            max="1000"
+            step="50"
+            value="200"
+            disabled
+          />
+          <output id="count-value" for="count">200</output>
+        </div>
+
         <div id="crash-panel">
-          <div class="settings">
-            <label for="count">Payments to send</label>
-            <input
-              id="count"
-              type="range"
-              min="50"
-              max="1000"
-              step="50"
-              value="200"
-              disabled
-            />
-            <output id="count-value" for="count">200</output>
-          </div>
           <div class="settings">
             <label for="prefetch">Payments the worker holds at once</label>
             <input
@@ -135,15 +136,40 @@
 
         <div id="compare-panel" hidden>
           <p>
-            Both runs send the same 40 payments, one by one, over about 20
-            seconds. With pull, the worker asks RabbitMQ for a payment, and
-            waits a second if there is none. With push, RabbitMQ sends each
-            payment as soon as it arrives.
+            Two workers get the same payments at the same moments, over 20
+            seconds. The first one asks RabbitMQ for a payment, and waits a
+            second if there is none. The second one is sent each payment as soon
+            as it arrives.
           </p>
           <div class="actions">
-            <button id="run-pull" type="button" disabled>Run with pull</button>
-            <button id="run-push" type="button" disabled>Run with push</button>
+            <button id="race" type="button" disabled>
+              Send 200 payments to each
+            </button>
           </div>
+        </div>
+
+        <p id="message" role="status"></p>
+
+        <div id="lanes" class="lanes" hidden>
+          <section class="stop" aria-labelledby="pull-lane">
+            <h2 id="pull-lane">Pull</h2>
+            <p>
+              <strong id="pull-delivered">0</strong> delivered,
+              <strong id="pull-waiting" class="held">0</strong> waiting
+            </p>
+            <div id="pull-squares" class="squares" aria-hidden="true"></div>
+          </section>
+
+          <section class="stop" aria-labelledby="push-lane">
+            <h2 id="push-lane">Push</h2>
+            <p>
+              <strong id="push-delivered">0</strong> delivered,
+              <strong id="push-waiting" class="held">0</strong> waiting
+            </p>
+            <div id="push-squares" class="squares" aria-hidden="true"></div>
+          </section>
+
+          <p id="lane-scale" class="note" hidden></p>
           <table class="results">
             <thead>
               <tr>
@@ -155,24 +181,22 @@
             <tbody>
               <tr>
                 <th scope="row">Typical wait</th>
-                <td id="pull-typical">Not run</td>
-                <td id="push-typical">Not run</td>
+                <td id="pull-typical">0 ms</td>
+                <td id="push-typical">0 ms</td>
               </tr>
               <tr>
                 <th scope="row">Longest wait</th>
-                <td id="pull-longest">Not run</td>
-                <td id="push-longest">Not run</td>
+                <td id="pull-longest">0 ms</td>
+                <td id="push-longest">0 ms</td>
               </tr>
               <tr>
                 <th scope="row">Asked and got nothing</th>
-                <td id="pull-empty">Not run</td>
-                <td id="push-empty">Not run</td>
+                <td id="pull-empty">0</td>
+                <td id="push-empty">0</td>
               </tr>
             </tbody>
           </table>
         </div>
-
-        <p id="message" role="status"></p>
 
         <!-- One square per payment, added by the script -->
         <div id="stage" class="stage">
