@@ -133,6 +133,10 @@
   padding-block-end: 0;
 }
 
+.tool-wide main > section + section {
+  margin-block-start: var(--space-5);
+}
+
 .settings {
   display: flex;
   flex-wrap: wrap;
@@ -146,10 +150,53 @@
 }
 
 .settings output {
-  min-width: 2ch;
+  min-width: 5ch;
   font-family: var(--font-mono);
   font-weight: 600;
   color: var(--color-heading);
+}
+
+.tool main .hint {
+  margin-block: var(--space-3) 0;
+  font-size: var(--text-sm);
+}
+
+.scenarios {
+  margin-block-start: var(--space-4);
+}
+
+.scenarios legend {
+  margin-block-end: var(--space-2);
+}
+
+#compare-panel {
+  margin-block-start: var(--space-4);
+}
+
+.results {
+  margin-block-end: var(--space-4);
+  border-collapse: collapse;
+}
+
+.results :is(th, td) {
+  padding: var(--space-2) var(--space-3) var(--space-2) 0;
+  text-align: start;
+  border-block-end: 1px solid
+    color-mix(in srgb, var(--color-muted) 45%, transparent);
+}
+
+.results td {
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+.results thead th,
+.results td {
+  color: var(--color-heading);
+}
+
+.is-comparing .side-queue {
+  display: none;
 }
 
 /* The path of a payment: queue, worker, ledger */

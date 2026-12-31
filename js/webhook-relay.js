@@ -1,11 +1,22 @@
 const API = "https://webhook-relay-demo.fastapicloud.dev";
-const PAYMENTS = 200;
+const MAX_SQUARES = 200;
+const DELIVERY = 0.2; // seconds the demo takes over each delivery
 const POLL = 500;
 const FLIGHT = 700;
 
 const sendButton = document.querySelector("#send");
 const crashButton = document.querySelector("#crash");
 const offlineButton = document.querySelector("#offline");
+const countInput = document.querySelector("#count");
+const countValue = document.querySelector("#count-value");
+const estimate = document.querySelector("#estimate");
+const scenarioInputs = document.querySelectorAll("[name=scenario]");
+const crashPanel = document.querySelector("#crash-panel");
+const comparePanel = document.querySelector("#compare-panel");
+const pullButton = document.querySelector("#run-pull");
+const pushButton = document.querySelector("#run-push");
+const goalText = document.querySelector("#goal");
+const scaleText = document.querySelector("#scale");
 const prefetchInput = document.querySelector("#prefetch");
 const prefetchValue = document.querySelector("#prefetch-value");
 const brokenInput = document.querySelector("#broken");
@@ -34,7 +45,11 @@ const nothing = { saved: 0, repeats: 0, retrying: 0, failed: 0, online: true };
 let shown = { ...nothing, worker: "Not started" };
 let startedAt = Date.now();
 
+const typicalWaits = {}; // by worker, "pull" or "push"
+
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
+
+const number = (value) => value.toLocaleString("en-US");
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -47,6 +62,11 @@ async function getStatus() {
   const response = await request("/status");
   if (!response.ok) throw new Error(`Status ${response.status}`);
   return response.json();
+}
+
+// The number of payments in the latest run.
+function countOf(status) {
+  return status.count || 200;
 }
 
 function workerState({ sent, worker_running }) {
@@ -102,20 +122,63 @@ function fill(squares, isFull, delayOf) {
   });
 }
 
-// Draw one slot for each payment the worker may hold.
-function drawSlots(count) {
-  while (slots.children.length > count) slots.lastChild.remove();
-  while (slots.children.length < count) {
-    slots.append(document.createElement("span"));
+// Make an element hold this many squares.
+function drawSquares(squares, count) {
+  while (squares.children.length > count) squares.lastChild.remove();
+  while (squares.children.length < count) {
+    squares.append(document.createElement("span"));
   }
+}
+
+// Show the controls of one scenario: crashing a worker, or comparing two.
+function showScenario(comparing) {
+  for (const input of scenarioInputs) {
+    input.checked = (input.value === "compare") === comparing;
+  }
+  crashPanel.hidden = comparing;
+  comparePanel.hidden = !comparing;
+  stage.classList.toggle("is-comparing", comparing);
+}
+
+// Show the chosen settings, and the shortest time a run with them takes.
+function showSettings() {
+  const count = Number(countInput.value);
+  const prefetch = Number(prefetchInput.value);
+  countValue.textContent = number(count);
+  prefetchValue.textContent = prefetch;
+  sendButton.textContent = `Send ${number(count)} payments`;
+  const seconds = Math.ceil((count * DELIVERY) / prefetch) + 1;
+  estimate.textContent = `This run takes at least ${seconds} seconds.`;
+}
+
+// Put what a comparison run has measured so far in the table.
+function showResults(status) {
+  const worker = status.pull ? "pull" : "push";
+  const cells = {
+    typical: `${number(status.typical_wait_ms)} ms`,
+    longest: `${number(status.longest_wait_ms)} ms`,
+    empty: status.empty_asks,
+  };
+  for (const [name, text] of Object.entries(cells)) {
+    document.querySelector(`#${worker}-${name}`).textContent = text;
+  }
+  typicalWaits[worker] = cells.typical;
 }
 
 // Lock the settings during a run, and the other buttons outside one.
 function updateControls(status) {
   const going = status.waiting > 0;
-  sendButton.disabled = following;
-  prefetchInput.disabled = following;
-  brokenInput.disabled = following;
+  for (const control of [
+    ...scenarioInputs,
+    countInput,
+    prefetchInput,
+    brokenInput,
+    sendButton,
+    pullButton,
+    pushButton,
+  ]) {
+    control.disabled = following;
+  }
   crashButton.disabled = crashing || !going || !status.worker_running;
   offlineButton.disabled = usedOffline || !going;
 }
@@ -158,24 +221,39 @@ function noteChanges(now) {
 // Show the latest run, and animate what changed since the last look.
 function show(status) {
   const started = status.sent > 0;
+  const total = countOf(status);
+  const each = Math.ceil(total / MAX_SQUARES); // payments per square
+  const size = Math.ceil(total / each);
+  const inSquares = (payments) =>
+    payments === total ? size : Math.floor(payments / each);
   const now = {
-    saved: started ? PAYMENTS - status.waiting : 0,
+    saved: started ? total - status.waiting : 0,
     repeats: Math.max(0, status.repeats - earlierRepeats),
     retrying: status.retrying ?? 0,
     failed: status.failed ?? 0,
     online: status.ledger_online ?? true,
     worker: workerState(status),
   };
-  const queued = started ? Math.max(0, status.waiting - now.retrying) : 0;
-  drawSlots(started ? (status.prefetch ?? 5) : Number(prefetchInput.value));
+  const queued = started
+    ? Math.max(0, status.waiting - now.retrying - (status.arriving ?? 0))
+    : 0;
+  showScenario(status.comparing ?? false);
+  drawSquares(queue, size);
+  drawSquares(ledger, size);
+  drawSquares(
+    slots,
+    started ? (status.prefetch ?? 5) : Number(prefetchInput.value),
+  );
   noteChanges(now);
 
-  const front = queue.children[Math.min(PAYMENTS - queued, PAYMENTS - 1)];
+  const queuedSquares = Math.ceil(queued / each);
+  const front = queue.children[Math.min(size - queuedSquares, size - 1)];
   const slotOf = (n) => slots.children[n % slots.children.length];
-  const added = Math.max(0, now.saved - shown.saved);
-  const refused = Math.max(0, now.retrying - shown.retrying);
-  const returned = Math.max(0, shown.retrying - now.retrying);
-  const { saved } = shown;
+  const saved = inSquares(shown.saved);
+  const savedNow = inSquares(now.saved);
+  const added = Math.max(0, savedNow - saved);
+  const refused = Math.ceil(Math.max(0, now.retrying - shown.retrying) / each);
+  const returned = Math.ceil(Math.max(0, shown.retrying - now.retrying) / each);
   flyAll(added, (n) => [
     n < returned ? retryBox : front,
     slotOf(n),
@@ -189,7 +267,7 @@ function show(status) {
   ]);
   flyAll(
     Math.max(0, now.repeats - shown.repeats),
-    (n) => [front, slotOf(n), ledger.children[Math.max(0, now.saved - 1)]],
+    (n) => [front, slotOf(n), ledger.children[Math.max(0, savedNow - 1)]],
     { repeat: true },
   );
   if (shown.worker === "Running" && now.worker === "Stopped") {
@@ -199,22 +277,26 @@ function show(status) {
   const step = added > 0 ? POLL / added : 0;
   fill(
     queue,
-    (index) => index >= PAYMENTS - queued,
+    (index) => index >= size - queuedSquares,
     () => 0,
   );
   fill(
     ledger,
-    (index) => index < now.saved,
+    (index) => index < savedNow,
     (index) => (index >= saved ? (index - saved) * step + FLIGHT : 0),
   );
   fill(
     slots,
-    (index) => status.worker_running && index < queued,
+    // A worker that pulls holds nothing while payments wait for it to ask.
+    (index) => status.worker_running && !status.pull && index < queued,
     () => 0,
   );
 
-  savedText.textContent = `$${now.saved}`;
-  waitingText.textContent = queued;
+  savedText.textContent = `$${number(now.saved)}`;
+  goalText.textContent = `$${number(total)}`;
+  scaleText.hidden = each === 1;
+  scaleText.textContent = `Each square is ${each} payments.`;
+  waitingText.textContent = number(queued);
   repeatsText.textContent = now.repeats;
   retryingText.textContent = now.retrying;
   failedText.textContent = now.failed;
@@ -225,6 +307,7 @@ function show(status) {
   stage.classList.toggle("is-stopped", now.worker === "Stopped");
   stage.classList.toggle("is-offline", !now.online);
   stage.classList.toggle("has-repeats", now.repeats > 0);
+  if (status.comparing) showResults(status);
   shown = now;
   updateControls(status);
 }
@@ -232,24 +315,34 @@ function show(status) {
 // Describe how the run ended.
 function summary(status) {
   const repeats = Math.max(0, status.repeats - earlierRepeats);
+  const total = `$${number(countOf(status))}`;
+  if (status.comparing) {
+    const { pull, push } = typicalWaits;
+    if (pull && push) {
+      return `A payment typically waited ${pull} with pull, and ${push} with push.`;
+    }
+    return pull
+      ? `With pull, a payment typically waited ${pull}. Now run it with push.`
+      : `With push, a payment typically waited ${push}. Now run it with pull.`;
+  }
   if (crashes === 0 && usedOffline) {
-    return "The ledger was offline for a while, and the balance still grew by exactly $200.";
+    return `The ledger was offline for a while, and the balance still grew by exactly ${total}.`;
   }
   if (crashes === 0) {
-    return "All 200 payments were saved. Send them again, and crash the worker before it finishes.";
+    return `All ${number(countOf(status))} payments were saved. Send them again, and crash the worker before it finishes.`;
   }
   if (repeats === 0) {
-    return "The worker crashed, but it wasn't holding any saved payments, so none were delivered twice. The balance grew by exactly $200.";
+    return `The worker crashed, but it wasn't holding any saved payments, so none were delivered twice. The balance grew by exactly ${total}.`;
   }
   const times =
     repeats === 1 ? "1 repeat delivery" : `${repeats} repeat deliveries`;
-  return `The crash caused ${times}, and the balance still grew by exactly $200.`;
+  return `The crash caused ${times}, and the balance still grew by exactly ${total}.`;
 }
 
 // Update the page until every payment is saved.
 async function followRun() {
   let failures = 0;
-  let last = { waiting: PAYMENTS, changedAt: Date.now() };
+  let last = { waiting: null, changedAt: Date.now() };
   while (true) {
     let status;
     try {
@@ -271,7 +364,7 @@ async function followRun() {
       await wait(1000); // the last repeats can arrive just after the last save
       const final = await getStatus();
       show(final);
-      note("Every payment is saved: exactly $200.");
+      note(`Every payment is saved: exactly $${number(countOf(final))}.`);
       return summary(final);
     }
     if (status.waiting !== last.waiting) {
@@ -296,24 +389,30 @@ async function followAndReport() {
   }
 }
 
+countInput.addEventListener("input", showSettings);
+
 prefetchInput.addEventListener("input", () => {
-  prefetchValue.textContent = prefetchInput.value;
-  drawSlots(Number(prefetchInput.value));
+  showSettings();
+  drawSquares(slots, Number(prefetchInput.value));
 });
 
-sendButton.addEventListener("click", async () => {
-  sendButton.disabled = true;
-  message.textContent = "Sending 200 payments…";
+for (const input of scenarioInputs) {
+  input.addEventListener("change", () =>
+    showScenario(input.value === "compare"),
+  );
+}
+
+// Start a run, or join the one that is already going, and follow it to the end.
+async function startRun(path, startNote, startMessage) {
+  following = true;
+  updateControls({ waiting: 0 });
+  message.textContent = "Starting the run…";
   try {
     const before = await getStatus();
-    const settings = new URLSearchParams({
-      prefetch: prefetchInput.value,
-      broken: brokenInput.checked,
-    });
-    const response = await request(`/runs?${settings}`, "POST");
+    const response = await request(path, "POST");
     if (response.status === 429) {
       message.textContent =
-        "This demo has used up its runs for today. Try again tomorrow.";
+        "There aren't enough payments left for today. Try fewer, or come back tomorrow.";
       return;
     }
     if (!response.ok && response.status !== 409) {
@@ -322,18 +421,48 @@ sendButton.addEventListener("click", async () => {
     earlierRepeats = before.repeats;
     crashes = 0;
     clearRun();
-    note("RabbitMQ has 200 payments.");
+    note(response.ok ? startNote : "You joined someone else's run.");
     message.textContent = response.ok
-      ? "The worker is delivering them. Crash it before it finishes."
-      : "Someone else has just started a run. You can watch it, or crash it.";
+      ? startMessage
+      : "Someone else has just started a run. You can watch it here.";
     await followAndReport();
   } catch (error) {
     console.error(error);
     message.textContent = "Can't reach the demo. Try again later.";
   } finally {
-    sendButton.disabled = false;
+    following = false;
+    updateControls({ waiting: 0 });
   }
+}
+
+sendButton.addEventListener("click", () => {
+  const settings = new URLSearchParams({
+    count: countInput.value,
+    prefetch: prefetchInput.value,
+    broken: brokenInput.checked,
+  });
+  startRun(
+    `/runs?${settings}`,
+    `RabbitMQ has ${number(Number(countInput.value))} payments.`,
+    "The worker is delivering them. Crash it before it finishes.",
+  );
 });
+
+pullButton.addEventListener("click", () =>
+  startRun(
+    "/comparisons?pull=true",
+    "A worker that asks for payments is starting.",
+    "The worker asks for a payment, and sleeps for a second when there is none.",
+  ),
+);
+
+pushButton.addEventListener("click", () =>
+  startRun(
+    "/comparisons?pull=false",
+    "A worker that is sent payments is starting.",
+    "RabbitMQ sends the worker each payment as soon as it arrives.",
+  ),
+);
 
 crashButton.addEventListener("click", async () => {
   crashing = true;
@@ -373,15 +502,10 @@ offlineButton.addEventListener("click", async () => {
 
 // Get the page ready, and join a run that is already going.
 async function start() {
-  for (const [squares, count] of [
-    [queue, PAYMENTS],
-    [ledger, PAYMENTS],
-  ]) {
-    for (let n = 0; n < count; n += 1) {
-      squares.append(document.createElement("span"));
-    }
-  }
-  drawSlots(Number(prefetchInput.value));
+  drawSquares(queue, MAX_SQUARES);
+  drawSquares(ledger, MAX_SQUARES);
+  drawSquares(slots, Number(prefetchInput.value));
+  showSettings();
   const waking = setTimeout(() => {
     message.textContent = "Waking up the demo. This can take a few seconds.";
   }, 1000);
@@ -391,7 +515,7 @@ async function start() {
     earlierRepeats = status.repeats;
     if (status.waiting > 0) {
       message.textContent =
-        "Someone else's run is going. You can watch it, or crash it.";
+        "Someone else's run is going. You can watch it here.";
       clearRun();
       note("You joined partway through a run.");
       await followAndReport();
