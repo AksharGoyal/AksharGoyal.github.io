@@ -1,4 +1,4 @@
-const API = "https://webhook-relay-demo.fastapicloud.dev";
+const API = "https://crash-safe-payments.fastapicloud.dev";
 const MAX_SQUARES = 200;
 const POLL = 500;
 const FLIGHT = 1000;
