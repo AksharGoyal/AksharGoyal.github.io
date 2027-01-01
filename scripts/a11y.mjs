@@ -46,7 +46,7 @@ await new Promise((ready) => server.listen(0, ready));
 const { port } = server.address();
 
 const origin = `http://localhost:${port}`;
-const pages = ["/", "/tools/shortlink/", "/tools/webhook-relay/"];
+const pages = ["/", "/tools/shortlink/", "/tools/crash-safe-payments/"];
 
 async function audit(browser, label, path, size, colorScheme) {
   const context = await browser.newContext({

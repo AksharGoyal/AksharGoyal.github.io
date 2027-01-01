@@ -70,3 +70,10 @@ How versions are numbered, prepared, tagged, published and automated.
 
 - **Trunk-based development vs release branches** — two ways to release. *Trunk-based*: everything merges into `main`, and a release is a tag on `main`; it fits when only one version is ever live, like a web service. *Release branches* (`release/1.4`): cut a branch at release time and put only fixes on it; it fits when several versions are live at once, like Python 3.12 and 3.13 both getting bug fixes. Like a restaurant with one menu versus a publisher still reprinting corrected copies of last year's edition.
   **Seen in:** `deploy.yml` refusing tags whose commit isn't on `main` (shortlink-api).
+
+- **Release asset** — a file attached to a GitHub Release. Each must be under 2 GiB, and there is no limit on a release's total size. It stays until someone deletes it, so it can hold files a temporary runner would lose.
+  **Seen in:** wiki-spikes, which considered releases and chose object storage.
+  **Read more:** [GitHub: About releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases)
+
+- **Data in releases** — releases are made for software versions, but the files attached to them can be anything, including datasets. It is a practical choice for small projects; larger ones usually use object storage such as Amazon S3.
+  **Seen in:** wiki-spikes, which considered releases and chose object storage.

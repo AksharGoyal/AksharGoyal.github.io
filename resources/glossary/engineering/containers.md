@@ -70,5 +70,5 @@ Running services such as Postgres in Docker for local development.
   **Seen in:** choosing "set DNS on your computer" over an encrypted-DNS profile on a Mac that also uses Tailscale.
 
 - **Do you need a Dockerfile?** — a Dockerfile builds an image of *your* app; a Compose file can simply run images other people have made. If the host builds the app from your source code, you may not need a Dockerfile at all.
-  **Seen in:** webhook-relay's `compose.yml` runs only RabbitMQ, while FastAPI Cloud builds the app from `pyproject.toml`.
+  **Seen in:** crash-safe-payments's `compose.yml` runs only RabbitMQ, while FastAPI Cloud builds the app from `pyproject.toml`.
   **Read more:** [Docker: Dockerfile overview](https://docs.docker.com/build/concepts/dockerfile/)

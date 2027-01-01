@@ -25,3 +25,7 @@ How databases lay data out in memory and on disk: LSM trees, logs, versions and 
 
 - **MVCC (multi-version concurrency control)** — keeping several versions of a value, each tagged with when it was written, so a reader sees a consistent snapshot while writers keep going. Postgres uses it too: an `UPDATE` writes a new row version, and `VACUUM` removes ones no transaction can still see.
   **Seen in:** Strata's `Get(key, seq)`.
+
+- **Object storage** — a service that keeps whole files in named containers called buckets. Each file has a key, which is its full name, and saving to the same key replaces the file. Amazon S3 is the best known, and many others accept the same requests.
+  **Seen in:** wiki-spikes, which keeps one Parquet file per day in Cloudflare R2.
+  **Read more:** [Cloudflare: R2](https://developers.cloudflare.com/r2/)

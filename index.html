@@ -492,10 +492,12 @@
         <section id="projects" aria-labelledby="projects-title">
           <h2 id="projects-title">Projects</h2>
           <article class="project">
-            <h3><a href="tools/webhook-relay/">Webhook relay</a></h3>
+            <h3>
+              <a href="tools/crash-safe-payments/">Crash-safe payments</a>
+            </h3>
             <p>
-              Delivers events to another service through RabbitMQ, with retries,
-              signed requests and a queue for failed events. In the live demo,
+              Delivers payments to a ledger through RabbitMQ, with retries,
+              signed requests and a queue for failed payments. In the live demo,
               you crash the worker while it delivers 200 made-up payments and
               see that the balance is still exact.
             </p>
@@ -506,12 +508,12 @@
               <li>SQLite</li>
             </ul>
             <p class="project-links">
-              <a href="tools/webhook-relay/">Crash the worker</a>
+              <a href="tools/crash-safe-payments/">Crash the worker</a>
               <a
-                href="https://github.com/AksharGoyal/webhook-relay"
+                href="https://github.com/AksharGoyal/crash-safe-payments"
                 target="_blank"
                 rel="noopener"
-                >Relay source</a
+                >Payments source</a
               >
             </p>
           </article>

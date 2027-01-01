@@ -112,3 +112,11 @@ How data moves between browsers and servers: connections, HTTP messages, caching
 
 - **Origin** — the scheme, host and port of a page, such as `https://akshargoyal.github.io`. No path and no trailing slash. If any of the three differ, it's a different origin: `http://localhost:8000` and `http://localhost:8001` are strangers to each other.
   **Seen in:** the `Origin` header browsers add to requests from a page on another site (shortlink-api).
+
+- **Streaming a response** — reading a reply in small pieces as it arrives, instead of loading it all into memory first. It suits large files, because memory use stays small whatever the file size.
+  **Seen in:** the nearly 500 MB Wikimedia pageview file downloaded in wiki-spikes.
+  **Read more:** [httpx: streaming responses](https://www.python-httpx.org/quickstart/#streaming-responses)
+
+- **User-Agent** — a request header that names the program making the request. Public data services may ask automated programs to identify themselves, and may block those that don't.
+  **Seen in:** the header wiki-spikes sends to Wikimedia.
+  **Read more:** [Wikimedia: User-Agent policy](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy)
