@@ -83,7 +83,7 @@ How the app goes from a laptop to a public URL: the hosting platform, secrets, a
   **Seen in:** `docker stop`, which sends `SIGTERM` and then `SIGKILL` after a wait.
 
 - **Graceful shutdown** — on a stop request, take no new work, finish what is in progress, then exit. Every release restarts processes, so without it each release can cut off requests or cause messages to be delivered twice.
-  **Seen in:** the worker in webhook-relay, which finishes the deliveries it holds after Ctrl+C.
+  **Seen in:** the worker in crash-safe-payments, which finishes the deliveries it holds after Ctrl+C.
 
 - **Shutdown deadline** — the longest a process waits for work in progress before exiting anyway. It should be longer than the slowest normal piece of work and shorter than the time the platform allows before killing the process.
   **Seen in:** `stop_grace_period` in Docker Compose, 10 seconds by default.

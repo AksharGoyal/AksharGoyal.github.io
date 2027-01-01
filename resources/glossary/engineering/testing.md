@@ -220,3 +220,13 @@ Writing tests that can actually catch mistakes: habits, reliable test runs, API 
 - **`filterwarnings` (pytest)** — a setting that hides or raises chosen warnings. Limit it to one library's module, so that warnings about your own code still show.
   **Seen in:** `'ignore::DeprecationWarning:testcontainers\.'` in `pyproject.toml`.
   **Read more:** [pytest: Capturing warnings](https://docs.pytest.org/en/stable/how-to/capture-warnings.html)
+
+- **Boundary value** — the value right at a limit. Mistakes such as `>` instead of `>=` only show up there, so a test should include it.
+  **Seen in:** `Dog`, with exactly 100 views, in the doctest of `sum_views` in wiki-spikes.
+
+- **Captured output** — pytest hides what a test prints, and shows it only if the test fails, under "Captured stdout call". `pytest -s` shows it straight away.
+  **Seen in:** `test_clean.py` in wiki-spikes.
+  **Read more:** [pytest: capturing output](https://docs.pytest.org/en/stable/how-to/capture-stdout-stderr.html)
+
+- **Path vs contents** — a `Path` is only a file's address. `.read_bytes()` or `.read_text()` opens the file and returns what is inside.
+  **Seen in:** `test_clean.py` in wiki-spikes.

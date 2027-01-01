@@ -179,3 +179,20 @@ Principles and habits for writing code that stays simple, catching problems earl
 - **Spike** — a small throwaway program that answers one risky question before the real work starts, such as "does this host allow it?". Keep the answer and delete the code.
   **Seen in:** a tiny app deployed only to check that a free host lets it start and kill another process.
   **Read more:** [Wikipedia: Spike (software development)](https://en.wikipedia.org/wiki/Spike_\(software_development\))
+
+- **Functional core, imperative shell** — keep decisions in pure functions, which only turn inputs into outputs, and keep network, files and clock in a thin layer around them. The core can then be tested without any of those.
+  **Seen in:** `main` in wiki-spikes reads the clock, then passes plain numbers to `describe_download`.
+
+- **Parse at the edge** — turn outside text into a proper type once, as it comes in, so the rest of the code never handles unchecked text.
+  **Seen in:** a command-line date turned into a Python `date` before anything else uses it.
+
+- **Joining a local repo to an existing GitHub repo** — when both already have commits, git refuses a plain push, because it would drop GitHub's commits. Add the remote, fetch its commits, rebase yours on top of them, then push.
+  **Seen in:** wiki-spikes, where GitHub had created the first commit with a `LICENSE` file.
+  **Read more:** [Git: git-rebase](https://git-scm.com/docs/git-rebase)
+
+- **Least privilege** — giving a key or account only the access it needs, so a leak does less harm.
+  **Seen in:** wiki-spikes's storage token, limited to one bucket.
+
+- **Tracked vs ignored files** — `.gitignore` only affects files git isn't already tracking. A file committed once stays tracked, so later changes to it can still be committed. `git rm --cached` stops tracking it without deleting your copy.
+  **Seen in:** wiki-spikes, where an empty settings file was committed before it was added to `.gitignore`.
+  **Read more:** [Git: gitignore](https://git-scm.com/docs/gitignore)

@@ -30,7 +30,7 @@ How HTTP APIs are shaped: URLs and routing, validation, status codes, list respo
   **Seen in:** `DELETE` endpoints in most REST APIs.
 
 - **`202 Accepted`** — the request was received and will be processed later. It makes no promise that the work will succeed, so the reply usually carries an ID to refer to it by.
-  **Seen in:** `POST /events` in webhook-relay, which replies once the event is safely queued.
+  **Seen in:** `POST /events` in crash-safe-payments, which replies once the event is safely queued.
 
 - **`Location` header** — the response header that carries the target of a redirect (`3xx`) or the URL of a newly created resource (`201`). The status code says *that* the client should go somewhere; `Location` says *where*.
   **Seen in:** browser DevTools → Network → a redirect's response headers.

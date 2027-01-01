@@ -73,8 +73,44 @@ Python language features that come up in application code: packages and imports,
   **Seen in:** `waits: list[float] = field(default_factory=list)`.
 
 - **Project name vs import name** — repositories and packages usually use hyphens (`my-service`), but Python can't import a name with a hyphen, because it reads it as a minus sign. The folder with the code uses underscores instead (`my_service`).
-  **Seen in:** the `webhook-relay` repository and `from webhook_relay.broker import ...`.
+  **Seen in:** the package name `webhook-relay` in `pyproject.toml`, and `from webhook_relay.broker import ...`.
 
 - **`Literal`** — a type that allows only the listed values. Type checkers flag any other value, and Pydantic refuses it when a request arrives.
   **Seen in:** `type: Literal["payment.received"]`.
   **Read more:** [Python: Literal](https://docs.python.org/3/library/typing.html#typing.Literal)
+
+- **Context manager (`with`)** — closes a file, connection or similar when the block ends, even if an error stops it halfway.
+  **Seen in:** `with path.open("wb") as file:`.
+  **Read more:** [Python: with statement](https://docs.python.org/3/reference/compound_stmts.html#the-with-statement)
+
+- **`python -m`** — runs a module by its import name, wherever its file is.
+  **Seen in:** `python -m wiki_spikes.fetch 2026-12-24`.
+  **Read more:** [Python: -m](https://docs.python.org/3/using/cmdline.html#cmdoption-m)
+
+- **`argparse`** — Python's built-in way to read values typed after a command. `type=` names a function that converts the text, so bad input stops the script with a clear message before any work starts.
+  **Seen in:** `type=date.fromisoformat` for a date argument.
+  **Read more:** [Python: argparse type](https://docs.python.org/3/library/argparse.html#type)
+
+- **`mkdir(exist_ok=True)`** — creates a folder, and does nothing if it is already there, so a script can be run again safely.
+  **Seen in:** scripts that save downloads to a `data` folder.
+  **Read more:** [Python: Path.mkdir](https://docs.python.org/3/library/pathlib.html#pathlib.Path.mkdir)
+
+- **Write buffer** — Python collects small writes in memory and sends them to disk in batches. Closing the file sends whatever is left, so its size on disk is only reliable after that.
+  **Seen in:** wiki-spikes checks a download's size after the `with` block.
+  **Read more:** [Python: io](https://docs.python.org/3/library/io.html#io.BufferedWriter)
+
+- **Exception family** — errors that share a parent class, so they can be caught together. `httpx.HTTPError` covers both an error reply such as `404` and a connection that drops halfway.
+  **Seen in:** `download_day` in wiki-spikes.
+  **Read more:** [httpx: exceptions](https://www.python-httpx.org/exceptions/)
+
+- **bz2** — a compression format, like zip for a single file. It makes files very small but is slow to unpack. `bz2.open` unpacks while reading and compresses while writing; a plain `open` does neither.
+  **Seen in:** `extract_english` in wiki-spikes.
+  **Read more:** [Python: bz2](https://docs.python.org/3/library/bz2.html)
+
+- **File modes `"rb"` and `"wb"`** — `r` reads and `w` writes, replacing any existing file. `b` means raw bytes, with no conversion to text.
+  **Seen in:** `extract_english` in wiki-spikes.
+  **Read more:** [Python: open](https://docs.python.org/3/library/functions.html#open)
+
+- **Temporary directory** — a folder that deletes itself when its `with` block ends, even after an error. It suits large working files nobody needs afterwards.
+  **Seen in:** the unpacked text file in wiki-spikes.
+  **Read more:** [Python: tempfile](https://docs.python.org/3/library/tempfile.html#tempfile.TemporaryDirectory)

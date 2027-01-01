@@ -58,3 +58,25 @@ Patterns for processing messages and data correctly when things fail: delivery g
 
 - **Reply success to a repeat** — a receiver that has already handled an event should still answer 200. An error would make the sender retry something that needs no more work.
   **Seen in:** a payments webhook that returns 200 with `"status": "repeat"`.
+
+- **Write, then rename** — save a file under a temporary name and give it the real name only once it is complete and checked. If the program stops halfway, later steps never mistake the partial file for a finished one.
+  **Seen in:** the `.part` file in wiki-spikes's download step.
+  **Read more:** [Python: Path.replace](https://docs.python.org/3/library/pathlib.html#pathlib.Path.replace)
+
+- **Baseline** — the normal level that a new value is compared with, to tell whether it is unusual.
+  **Seen in:** wiki-spikes comparing an article's views with its median over the previous 28 days.
+
+- **Raw vs derived data** — raw data is what the source gave you; derived data is what you made from it. If the source keeps its own copy, a pipeline can delete the raw file and store only the smaller derived one, then download again if it ever needs to rebuild.
+  **Seen in:** wiki-spikes, which keeps cleaned daily files, not Wikimedia's originals.
+
+- **Whole weeks in a baseline** — when a value depends on the weekday, compare against 7, 14 or 28 days. Each weekday then appears equally often, so none counts extra.
+  **Seen in:** the 28-day baseline in wiki-spikes.
+
+- **Quarantine** — setting bad rows aside with a reason, instead of dropping them silently or stopping at the first one.
+  **Seen in:** `add_reason` in wiki-spikes.
+
+- **Failure threshold** — the share of bad rows that stops a run. A few are expected in any large file; many suggest the file or its format has changed.
+  **Seen in:** the 1% limit in wiki-spikes.
+
+- **Catch-up run** — a scheduled run that looks for every recent period still missing, instead of only doing the latest one. A skipped or failed run is repaired by the next one.
+  **Seen in:** `find_missing_days` in wiki-spikes.

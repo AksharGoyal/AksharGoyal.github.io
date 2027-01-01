@@ -105,5 +105,24 @@ Running automated checks and deploys on GitHub: what CI is, how a workflow is bu
   **Seen in:** the release job in `deploy.yml` (shortlink-api).
 
 - **When one CI job is enough** — every job starts on a new machine and repeats the setup, so splitting pays off when jobs are slow, need different permissions, or should report separately. If lint takes under a second and only the tests are slow, one job is simpler and just as fast.
-  **Seen in:** webhook-relay's `checks.yml`, where linting and type checks run just before the tests.
+  **Seen in:** crash-safe-payments's `checks.yml`, where linting and type checks run just before the tests.
   **Read more:** [GitHub: Using jobs in a workflow](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-jobs)
+
+- **Workflow input** — a value typed in when starting a workflow by hand. Pass it to the shell through an environment variable, so its text can't be run as a command.
+  **Seen in:** the `day` input in wiki-spikes's `time-download.yml`.
+  **Read more:** [GitHub: secure use](https://docs.github.com/en/actions/reference/security/secure-use)
+
+- **actionlint** — a tool that checks workflow files for mistakes before you push them.
+  **Read more:** [actionlint](https://github.com/rhysd/actionlint)
+
+- **`gh api`** — sends a request to GitHub's API from the terminal, already signed in. It covers settings that have no `gh` command of their own, such as creating a ruleset.
+  **Seen in:** the command that protects `main` in wiki-spikes.
+  **Read more:** [GitHub CLI: gh api](https://cli.github.com/manual/gh_api)
+
+- **`gh pr` and the current branch** — without a number, commands such as `gh pr view`, `gh pr checks` and `gh pr merge` use the pull request that belongs to the branch you are on. Add a number to choose another one.
+  **Seen in:** `gh pr merge 2 --merge --delete-branch`.
+  **Read more:** [GitHub CLI: gh pr merge](https://cli.github.com/manual/gh_pr_merge)
+
+- **Cron schedule** — five fields that say when a job runs: minute, hour, day of the month, month and day of the week. `*` means every. GitHub reads the time as UTC and may start a little late when it is busy.
+  **Seen in:** the daily workflow in wiki-spikes.
+  **Read more:** [crontab.guru](https://crontab.guru/)
