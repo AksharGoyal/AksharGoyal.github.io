@@ -25,9 +25,11 @@ relative.
 
 ```
 index.html      Home page: intro, about, education, experience, projects, skills
-tools/          Small tools, one folder each (tools/shortlink/ shortens links,
-                tools/crash-safe-payments/ is a live RabbitMQ demo)
-js/             One script per tool or feature
+projects/       One folder per project page (projects/shortlink/ shortens links,
+                projects/crash-safe-payments/ is a live RabbitMQ demo,
+                projects/wiki-spikes/ redirects to that project's own page)
+tools/          Redirects from the old addresses of those pages
+js/             One script per project or feature
 css/            Design tokens and styles
 assets/         Favicon, link-preview image and self-hosted font
 scripts/        Accessibility check and the link-preview image generator
@@ -38,7 +40,7 @@ resources/      Learning notes and a glossary
 
 ## The link shortener
 
-`tools/shortlink/` calls [shortlink-api](https://github.com/AksharGoyal/shortlink-api).
+`projects/shortlink/` calls [shortlink-api](https://github.com/AksharGoyal/shortlink-api).
 On `localhost` it uses an API running on port 8001 instead of the live one, so
 testing doesn't create real links. In the shortlink-api folder, run:
 
@@ -46,9 +48,9 @@ testing doesn't create real links. In the shortlink-api folder, run:
 WEB_ORIGIN=http://localhost:8000 STORAGE=memory uv run fastapi dev src/shortlink_api/main.py --port 8001
 ```
 
-Then open http://localhost:8000/tools/shortlink/.
+Then open http://localhost:8000/projects/shortlink/.
 
-`tools/crash-safe-payments/` calls the live demo of [crash-safe-payments](https://github.com/AksharGoyal/crash-safe-payments),
+`projects/crash-safe-payments/` calls the live demo of [crash-safe-payments](https://github.com/AksharGoyal/crash-safe-payments),
 which only accepts requests from the published site. On localhost the page loads
 but says it can't reach the demo.
 
@@ -78,7 +80,7 @@ its Post Inspector.
 
 ## Deployment
 
-The "Deploy to GitHub Pages" workflow publishes only `index.html`, `tools/`, `js/`,
+The "Deploy to GitHub Pages" workflow publishes only `index.html`, `projects/`, `tools/`, `js/`,
 `css/` and `assets/`, when a push to `main` changes them. Tooling, scripts and `resources/` are not served.
 
 ## Resources
