@@ -90,3 +90,9 @@ How the app goes from a laptop to a public URL: the hosting platform, secrets, a
 
 - **Scale to zero** — the host stops your app when nobody uses it and starts it again on the next request. It keeps idle apps free, but the first request is slow, and work that should run without a request, such as a queue consumer, stops too.
   **Seen in:** a queue worker that pauses overnight on a free plan; its messages wait safely in the broker.
+
+- **Structured logging** — writing each log line as named fields (usually JSON) instead of a sentence. "GET /abc took 12ms" has to be picked apart with text tricks; `{"route": "/{code}", "status": 302, "duration_ms": 12.4}` can be filtered, counted and grouped like rows of a table. Write one line per request, with the same fields every time. Like a spreadsheet instead of a diary.
+  **Seen in:** `logs.py` in shortlink-api, which logs one `request` event for each request.
+
+- **Log the route, not the path** — log `/{code}`, not `/aB3xY9`. All redirects then group together, instead of every code being its own group, and the log doesn't record which link someone followed.
+  **Seen in:** `RequestLogMiddleware` in shortlink-api's `logs.py`.

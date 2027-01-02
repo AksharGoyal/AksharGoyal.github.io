@@ -115,6 +115,18 @@ Storing data in a relational database, with Postgres as the example: tables and 
 - **Stale pooled connections** — a pool keeps connections open between requests, but the server can close them behind its back: a serverless database suspending (scale to zero), a restart, a network timeout. The next request then gets a dead connection and fails. `ConnectionPool(..., check=ConnectionPool.check_connection)` makes the pool test each connection with a tiny query before lending it out, and replace it if it is dead, at the cost of one quick round trip.
   **Seen in:** the app's pool in `main.py`, which talks to Neon, a database that drops idle connections when it sleeps.
 
+- **Thread starvation** — every thread is stuck waiting for something that only another thread can free. shortlink-api has 40 threads and 5 database connections: in a burst, 5 requests got a connection while 40 others took every thread to wait for one, so the 5 had no thread left to finish on. Nothing moved until the waiting requests timed out. The cure is to let fewer requests wait than there are threads. Like a restaurant where people waiting for a table fill the kitchen doorway, so no food comes out and no table ever frees up.
+  **Seen in:** `MAX_WAITING` in shortlink-api's `main.py`, and the burst test that fails after 10 seconds without it.
+
+- **Load shedding** — when too much work arrives, refusing some at once (`503` with `Retry-After`) instead of letting everyone wait. Those who get in are served quickly, and the rest know right away to come back later. To pick how many may wait, multiply how many you finish per second by the longest wait you accept. Like a "full, try again in 10 minutes" sign instead of a three-hour queue.
+  **Seen in:** `max_waiting` on shortlink-api's connection pool, answered with a `503`.
+
+- **Connect, pool and statement timeouts** — three separate waits, each needing its own limit: opening a connection (`connect_timeout`), waiting for a free one from the pool (`timeout`), and running a query (Postgres's `statement_timeout`). Missing one leaves a way to wait forever. Through a pooler in transaction mode, set the query limit inside each transaction (`SET LOCAL`, or `set_config(..., true)`), because a plain `SET` could land on a connection that someone else gets next.
+  **Seen in:** `CONNECT_TIMEOUT`, `POOL_TIMEOUT` and `QUERY_TIMEOUT` in shortlink-api's `main.py`.
+
+- **Lock timeout in migrations** — `ALTER TABLE` needs the table to itself, so it waits for running queries to finish, and every new query then waits behind it. One slow query plus one migration can stop the whole app. `lock_timeout` makes the migration give up after a few seconds; since it's one transaction, nothing has changed and you can try again. Like someone holding the lift door for a friend: after a few seconds, let it go.
+  **Seen in:** `lock_timeout=5s` in shortlink-api's `migrations/env.py`.
+
 - **Point-in-time restore (PITR)** — instead of nightly copies, the database keeps its write-ahead log (WAL), the record of every change, for a set period (the *restore window*). You can rewind to any second inside that window, for example to just before a bad migration. Past the window, changes are gone unless you also take your own dumps (`pg_dump`) and store them elsewhere.
   **Seen in:** Neon's restore window, set per plan in the project settings.
 
