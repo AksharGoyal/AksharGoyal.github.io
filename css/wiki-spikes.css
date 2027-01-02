@@ -32,17 +32,6 @@
   margin-block-start: var(--space-2);
 }
 
-#rankings {
-  align-items: center;
-  gap: var(--space-1) var(--space-3);
-  font-size: var(--text-sm);
-}
-
-#rankings legend {
-  float: left;
-  margin-inline-end: var(--space-3);
-}
-
 /* Bars: one button per article */
 #bars {
   margin: 0;

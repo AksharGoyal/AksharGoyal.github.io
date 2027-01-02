@@ -58,5 +58,4 @@ Modern JavaScript language features used in scripts and front-end code.
   **Read more:** [Wikipedia: race condition](https://en.wikipedia.org/wiki/Race_condition)
 
 - **Lookup object** — an object used as a table of options, like a `dict` in Python: each name leads to its settings. Adding an option means adding an entry, not another `if` in every function.
-  **Seen in:** `RANKINGS` in `js/wiki-spikes.js`.
   **Read more:** [MDN: working with objects](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Working_with_objects)
