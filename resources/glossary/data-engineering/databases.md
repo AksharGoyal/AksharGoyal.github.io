@@ -217,3 +217,20 @@ Storing data in a relational database, with Postgres as the example: tables and 
 - **`fetchone()`** — returns the next row of a query's result as a tuple, or `None` if there are no more rows. A query for one number still returns a row, so the number is `row[0]`.
   **Seen in:** `db.execute("SELECT COUNT(*) FROM payments").fetchone()[0]`.
   **Read more:** [Python: Cursor.fetchone](https://docs.python.org/3/library/sqlite3.html#sqlite3.Cursor.fetchone)
+
+- **dbt** — a tool that runs SQL files (models) in the right order and tests the results. Each file is one `select`, and dbt creates the table.
+  **Seen in:** wiki-spikes, which turns daily files into view spikes.
+  **Read more:** [dbt: introduction](https://docs.getdbt.com/docs/introduction)
+
+- **Window function** — a calculation over rows related to the current one, without merging them into one row as `group by` would. The window frame says which related rows to use, such as the previous 31 days.
+  **Seen in:** the normal level of each article in wiki-spikes.
+  **Read more:** [DuckDB: window functions](https://duckdb.org/docs/stable/sql/functions/window_functions)
+
+- **Median vs mean** — the median is the middle value and the mean is the average. One huge value pulls the mean up, but barely moves the median.
+  **Seen in:** wiki-spikes, which uses a 31-day median as an article's normal level.
+
+- **Small-number noise** — ratios and percentages jump easily when the numbers behind them are small: 1 sale to 3 is "up 200%". Set a minimum volume before ranking by ratio.
+  **Seen in:** wiki-spikes, where an article needs 10,000 views in a day to be ranked.
+
+- **Floor value** — the smallest value used in place of a missing or tiny one, so that a division always has something sensible to divide by.
+  **Seen in:** wiki-spikes, which counts a missing day as 100 views.

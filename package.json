@@ -8,8 +8,8 @@
   "scripts": {
     "serve": "python3 -m http.server 8000",
     "format": "prettier --write .",
-    "format:check": "prettier --check index.html tools js css scripts package.json eslint.config.js",
-    "lint:html": "html-validate index.html tools",
+    "format:check": "prettier --check index.html projects tools js css scripts package.json eslint.config.js",
+    "lint:html": "html-validate index.html projects tools",
     "lint:css": "stylelint \"css/*.css\"",
     "lint:js": "eslint js scripts",
     "a11y": "node scripts/a11y.mjs",

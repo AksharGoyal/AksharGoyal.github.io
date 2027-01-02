@@ -64,13 +64,13 @@ Patterns for processing messages and data correctly when things fail: delivery g
   **Read more:** [Python: Path.replace](https://docs.python.org/3/library/pathlib.html#pathlib.Path.replace)
 
 - **Baseline** — the normal level that a new value is compared with, to tell whether it is unusual.
-  **Seen in:** wiki-spikes comparing an article's views with its median over the previous 28 days.
+  **Seen in:** wiki-spikes comparing an article's views with its median over the previous 31 days.
 
 - **Raw vs derived data** — raw data is what the source gave you; derived data is what you made from it. If the source keeps its own copy, a pipeline can delete the raw file and store only the smaller derived one, then download again if it ever needs to rebuild.
   **Seen in:** wiki-spikes, which keeps cleaned daily files, not Wikimedia's originals.
 
 - **Whole weeks in a baseline** — when a value depends on the weekday, compare against 7, 14 or 28 days. Each weekday then appears equally often, so none counts extra.
-  **Seen in:** the 28-day baseline in wiki-spikes.
+  **Seen in:** wiki-spikes, which weighed 28 days against 31 and chose the longer history.
 
 - **Quarantine** — setting bad rows aside with a reason, instead of dropping them silently or stopping at the first one.
   **Seen in:** `add_reason` in wiki-spikes.
@@ -80,3 +80,6 @@ Patterns for processing messages and data correctly when things fail: delivery g
 
 - **Catch-up run** — a scheduled run that looks for every recent period still missing, instead of only doing the latest one. A skipped or failed run is repaired by the next one.
   **Seen in:** `find_missing_days` in wiki-spikes.
+
+- **Grace period** — how long something may be late before it counts as a problem. Without one, a normal delay raises an alarm, and people learn to ignore alarms.
+  **Seen in:** wiki-spikes, which skips a file that is a few hours late and fails once it is 48 hours late.

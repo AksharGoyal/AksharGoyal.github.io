@@ -126,3 +126,11 @@ Running automated checks and deploys on GitHub: what CI is, how a workflow is bu
 - **Cron schedule** — five fields that say when a job runs: minute, hour, day of the month, month and day of the week. `*` means every. GitHub reads the time as UTC and may start a little late when it is busy.
   **Seen in:** the daily workflow in wiki-spikes.
   **Read more:** [crontab.guru](https://crontab.guru/)
+
+- **Reusable workflow (`workflow_call`)** — a workflow that another one can run as a job, like calling a function. The steps are written once. The caller decides which secrets to pass (`secrets: inherit` passes all of them) and the most permissions it may use.
+  **Seen in:** `publish.yml` in wiki-spikes, run by the daily workflow and also by itself when the page changes.
+  **Read more:** [GitHub: reuse workflows](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows)
+
+- **Path filter** — the `paths` list under a workflow's `push`. The workflow starts only if the push changed a file that matches.
+  **Seen in:** `publish.yml` in wiki-spikes, so a change to the docs does not publish the page again.
+  **Read more:** [GitHub: paths](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onpushpull_requestpull_request_targetpathspaths-ignore)

@@ -181,7 +181,7 @@ Principles and habits for writing code that stays simple, catching problems earl
   **Read more:** [Wikipedia: Spike (software development)](https://en.wikipedia.org/wiki/Spike_\(software_development\))
 
 - **Functional core, imperative shell** — keep decisions in pure functions, which only turn inputs into outputs, and keep network, files and clock in a thin layer around them. The core can then be tested without any of those.
-  **Seen in:** `main` in wiki-spikes reads the clock, then passes plain numbers to `describe_download`.
+  **Seen in:** `main` in wiki-spikes reads the clock and the bucket, then passes plain values to `find_missing_days`.
 
 - **Parse at the edge** — turn outside text into a proper type once, as it comes in, so the rest of the code never handles unchecked text.
   **Seen in:** a command-line date turned into a Python `date` before anything else uses it.
