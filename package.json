@@ -8,13 +8,14 @@
   "scripts": {
     "serve": "python3 -m http.server 8000",
     "format": "prettier --write .",
-    "format:check": "prettier --check index.html projects tools js css scripts package.json eslint.config.js",
+    "format:check": "prettier --check index.html projects tools js css scripts tests package.json eslint.config.js",
     "lint:html": "html-validate index.html projects tools",
     "lint:css": "stylelint \"css/*.css\"",
-    "lint:js": "eslint js scripts",
+    "lint:js": "eslint js scripts tests",
+    "test": "node --test tests/*.test.js",
     "a11y": "node scripts/a11y.mjs",
     "og": "node scripts/og-image.mjs",
-    "check": "npm run format:check && npm run lint:html && npm run lint:css && npm run lint:js"
+    "check": "npm run format:check && npm run lint:html && npm run lint:css && npm run lint:js && npm test"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

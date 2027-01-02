@@ -46,7 +46,12 @@ await new Promise((ready) => server.listen(0, ready));
 const { port } = server.address();
 
 const origin = `http://localhost:${port}`;
-const pages = ["/", "/projects/shortlink/", "/projects/crash-safe-payments/"];
+const pages = [
+  "/",
+  "/projects/shortlink/",
+  "/projects/crash-safe-payments/",
+  "/projects/wiki-spikes/",
+];
 
 async function audit(browser, label, path, size, colorScheme) {
   const context = await browser.newContext({
@@ -55,9 +60,19 @@ async function audit(browser, label, path, size, colorScheme) {
     reducedMotion: "reduce",
   });
   const page = await context.newPage();
+  // Made-up data, so the chart is checked without depending on the network
+  await page.route("**/wiki-spikes/spikes.json", (route) =>
+    route.fulfill({
+      path: "scripts/spikes-sample.json",
+      headers: { "Access-Control-Allow-Origin": "*" },
+    }),
+  );
   const response = await page.goto(origin + path);
   if (!response?.ok()) {
     throw new Error(`${label}: page failed to load (${response?.status()})`);
+  }
+  if (path === "/projects/wiki-spikes/") {
+    await page.locator("#line-chart svg").waitFor();
   }
   const headings = await page.locator("h1").allTextContents();
   if (!headings.join("").trim()) {

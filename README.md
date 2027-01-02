@@ -27,12 +27,13 @@ relative.
 index.html      Home page: intro, about, education, experience, projects, skills
 projects/       One folder per project page (projects/shortlink/ shortens links,
                 projects/crash-safe-payments/ is a live RabbitMQ demo,
-                projects/wiki-spikes/ redirects to that project's own page)
+                projects/wiki-spikes/ charts the biggest Wikipedia spikes)
 tools/          Redirects from the old addresses of those pages
 js/             One script per project or feature
 css/            Design tokens and styles
 assets/         Favicon, link-preview image and self-hosted font
 scripts/        Accessibility check and the link-preview image generator
+tests/          Tests for the chart's calculations
 .github/        Quality-checks and Pages deploy workflows, Dependabot config
 package.json    Dev tooling only (Prettier, html-validate, stylelint, axe, Playwright)
 resources/      Learning notes and a glossary
@@ -54,11 +55,15 @@ Then open http://localhost:8000/projects/shortlink/.
 which only accepts requests from the published site. On localhost the page loads
 but says it can't reach the demo.
 
+`projects/wiki-spikes/` draws `https://akshargoyal.github.io/wiki-spikes/spikes.json`,
+which the [wiki-spikes](https://github.com/AksharGoyal/wiki-spikes) pipeline publishes
+every day. It uses the live data on localhost too.
+
 ## Checks
 
 ```bash
 npm ci
-npm run check   # Prettier, html-validate, stylelint, ESLint
+npm run check   # Prettier, html-validate, stylelint, ESLint, and the tests
 npm run a11y    # axe-core in Chromium, Firefox and WebKit: light and dark, desktop and mobile
 ```
 
