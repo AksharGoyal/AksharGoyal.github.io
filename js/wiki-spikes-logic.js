@@ -1,15 +1,13 @@
 // The chart's decisions and sums. Nothing here reads or changes the page.
 
 /**
- * One article in either top 10.
+ * One article in the top 10.
  * @typedef {object} Spike
  * @property {string} title - as Wikipedia stores it, with underscores
  * @property {number} views - on the newest day
  * @property {number} baseline - its median daily views over the previous 31 days
  * @property {number} ratio - views divided by baseline
- * @property {number} extra_views - views minus baseline
  * @property {number} rank - its place by ratio, from 1
- * @property {number} extra_rank - its place by extra views, from 1
  * @property {(number | null)[]} history - views per day, oldest first, null under 100
  */
 
@@ -22,7 +20,6 @@
  * @property {number} y
  */
 
-const TOP_COUNT = 10;
 const MAX_AGE_HOURS = 48;
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -79,23 +76,6 @@ export function wholeNumber(value) {
  */
 export function shortNumber(value) {
   return value.toLocaleString("en", { notation: "compact" });
-}
-
-/**
- * Return the top 10 spikes in one ranking, biggest first.
- *
- * @param {Spike[]} spikes
- * @param {"rank" | "extra_rank"} rank
- * @returns {Spike[]}
- *
- * @example
- * topSpikes([{ title: "B", rank: 2 }, { title: "C", rank: 11 }, { title: "A", rank: 1 }], "rank");
- * // [{ title: "A", rank: 1 }, { title: "B", rank: 2 }]
- */
-export function topSpikes(spikes, rank) {
-  return spikes
-    .filter((spike) => spike[rank] <= TOP_COUNT)
-    .sort((a, b) => a[rank] - b[rank]);
 }
 
 /**

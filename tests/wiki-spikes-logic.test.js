@@ -9,7 +9,6 @@ import {
   readable,
   roundUp,
   shortNumber,
-  topSpikes,
   viewsText,
   viewsToY,
   wholeNumber,
@@ -21,26 +20,6 @@ test("numbers and titles are written for people", () => {
   assert.equal(shortNumber(200000), "200K");
   assert.equal(viewsText(141203), "141,203 views");
   assert.equal(viewsText(null), "Under 100 views");
-});
-
-test("topSpikes keeps one ranking's top 10, in order", () => {
-  const spikes = [
-    { title: "Third by ratio", rank: 3, extra_rank: 1 },
-    { title: "First by ratio", rank: 1, extra_rank: 11 },
-    { title: "Only by extra views", rank: 11, extra_rank: 2 },
-    { title: "Tenth by ratio", rank: 10, extra_rank: 12 },
-  ];
-  const titles = (rank) => topSpikes(spikes, rank).map((spike) => spike.title);
-
-  assert.deepEqual(titles("rank"), [
-    "First by ratio",
-    "Third by ratio",
-    "Tenth by ratio",
-  ]);
-  assert.deepEqual(titles("extra_rank"), [
-    "Third by ratio",
-    "Only by extra views",
-  ]);
 });
 
 test("values are placed across and down the plot", () => {
