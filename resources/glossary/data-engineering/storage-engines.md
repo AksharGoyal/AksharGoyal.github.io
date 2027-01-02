@@ -29,3 +29,7 @@ How databases lay data out in memory and on disk: LSM trees, logs, versions and 
 - **Object storage** — a service that keeps whole files in named containers called buckets. Each file has a key, which is its full name, and saving to the same key replaces the file. Amazon S3 is the best known, and many others accept the same requests.
   **Seen in:** wiki-spikes, which keeps one Parquet file per day in Cloudflare R2.
   **Read more:** [Cloudflare: R2](https://developers.cloudflare.com/r2/)
+
+- **Retention and lifecycle rules** — retention is how long data is kept. A lifecycle rule is a bucket setting that deletes files at that age, with no code to run. Keep enough for the job plus some margin, and check that anything deleted could be made again.
+  **Seen in:** wiki-spikes, which keeps 60 days for a baseline that needs 31.
+  **Read more:** [Cloudflare: object lifecycles](https://developers.cloudflare.com/r2/buckets/object-lifecycles/)

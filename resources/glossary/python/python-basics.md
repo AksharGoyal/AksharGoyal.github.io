@@ -84,7 +84,7 @@ Python language features that come up in application code: packages and imports,
   **Read more:** [Python: with statement](https://docs.python.org/3/reference/compound_stmts.html#the-with-statement)
 
 - **`python -m`** — runs a module by its import name, wherever its file is.
-  **Seen in:** `python -m wiki_spikes.fetch 2026-12-24`.
+  **Seen in:** `python -m wiki_spikes.daily --days 7`.
   **Read more:** [Python: -m](https://docs.python.org/3/using/cmdline.html#cmdoption-m)
 
 - **`argparse`** — Python's built-in way to read values typed after a command. `type=` names a function that converts the text, so bad input stops the script with a clear message before any work starts.
