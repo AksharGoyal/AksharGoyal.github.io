@@ -616,14 +616,14 @@ footer p {
 }
 
 .project + .project {
-  margin-block-start: var(--space-4);
+  margin-block-start: var(--space-3);
 }
 
 .project-art {
   display: block;
   width: 100%;
-  height: 8rem;
-  padding: var(--space-3);
+  height: 5rem;
+  padding: var(--space-2);
   fill: none;
   stroke-width: 2.5;
   stroke-linecap: round;
@@ -644,12 +644,16 @@ footer p {
 }
 
 .project-body {
-  padding: var(--space-4);
+  padding: var(--space-3);
+}
+
+.project-body > p {
+  font-size: 0.9375rem;
 }
 
 .project h3 {
-  margin: 0 0 var(--space-2);
-  font-size: var(--text-lg);
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-md);
   font-weight: 600;
   line-height: 1.3;
 }
@@ -666,7 +670,7 @@ footer p {
 
 .project .chips {
   gap: var(--space-1) var(--space-2);
-  margin-block: var(--space-3) var(--space-4);
+  margin-block: var(--space-2);
 }
 
 .project .chips li {
@@ -682,26 +686,13 @@ footer p {
 }
 
 .project-links a:first-child {
-  padding: var(--space-1) var(--space-3);
   font-weight: 600;
-  text-decoration: none;
-  color: var(--color-bg);
-  background: var(--color-link);
-  border-radius: var(--radius);
-}
-
-.project-links a:first-child:hover {
-  background: var(--color-heading);
-}
-
-.project-links a:first-child:focus-visible {
-  outline-color: var(--color-link);
 }
 
 @media (min-width: 40rem) {
   .project {
     display: grid;
-    grid-template-columns: 11rem minmax(0, 1fr);
+    grid-template-columns: 8rem minmax(0, 1fr);
   }
 
   .project-art {
