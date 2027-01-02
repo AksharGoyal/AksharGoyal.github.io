@@ -54,9 +54,9 @@ Modern JavaScript language features used in scripts and front-end code.
   **Seen in:** the Copy button in `js/shortlink.js`.
 
 - **Out-of-order responses** — a race condition on a web page: two requests are sent, and the older one's answer arrives last and replaces the newer one. Remember the latest choice, and after `await` ignore an answer that isn't for it.
-  **Seen in:** `showSummary` in `public/chart.js` in wiki-spikes.
+  **Seen in:** `showSummary` in `js/wiki-spikes.js`.
   **Read more:** [Wikipedia: race condition](https://en.wikipedia.org/wiki/Race_condition)
 
 - **Lookup object** — an object used as a table of options, like a `dict` in Python: each name leads to its settings. Adding an option means adding an entry, not another `if` in every function.
-  **Seen in:** `RANKINGS` in `public/chart.js` in wiki-spikes.
+  **Seen in:** `RANKINGS` in `js/wiki-spikes.js`.
   **Read more:** [MDN: working with objects](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Working_with_objects)

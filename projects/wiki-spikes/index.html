@@ -1,24 +1,155 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <!-- Document basics -->
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- The wiki-spikes repo publishes this page at its own address -->
-    <meta
-      http-equiv="refresh"
-      content="0; url=https://akshargoyal.github.io/wiki-spikes/"
-    />
     <title>Wikipedia's biggest spikes - Akshar Goyal</title>
-    <link rel="canonical" href="https://akshargoyal.github.io/wiki-spikes/" />
+    <meta
+      name="description"
+      content="The 10 English Wikipedia articles whose views rose the most above normal, updated daily."
+    />
+    <link
+      rel="canonical"
+      href="https://akshargoyal.github.io/projects/wiki-spikes/"
+    />
+
+    <!-- Link previews -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Wikipedia's biggest spikes" />
+    <meta
+      property="og:description"
+      content="The 10 English Wikipedia articles whose views rose the most above normal, updated daily."
+    />
+    <meta
+      property="og:url"
+      content="https://akshargoyal.github.io/projects/wiki-spikes/"
+    />
+    <meta
+      property="og:image"
+      content="https://akshargoyal.github.io/assets/og-image.jpg"
+    />
+
+    <!-- Icon and browser theme -->
+    <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
+    <meta name="color-scheme" content="light dark" />
+
+    <!-- Styles and script -->
+    <link rel="stylesheet" href="../../css/tokens.css" />
+    <link rel="stylesheet" href="../../css/site.css" />
+    <link rel="stylesheet" href="../../css/tools.css" />
+    <link rel="stylesheet" href="../../css/wiki-spikes.css" />
+    <script type="module" src="../../js/wiki-spikes.js"></script>
   </head>
   <body>
-    <main>
-      <h1>Wikipedia's biggest spikes</h1>
-      <p>
-        <a href="https://akshargoyal.github.io/wiki-spikes/"
-          >Go to Wikipedia's biggest spikes</a
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="glow" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span
+      ><span></span>
+    </div>
+
+    <div class="tool">
+      <header><a href="../../">← Akshar Goyal</a></header>
+
+      <main id="main">
+        <h1>Wikipedia's biggest spikes</h1>
+        <noscript
+          ><p>
+            This page needs JavaScript, which is turned off in your browser.
+          </p></noscript
         >
-      </p>
-    </main>
+
+        <p class="muted">
+          The 10 English articles whose views rose the most above normal on
+          <strong id="newest-day">…</strong> (UTC).
+        </p>
+        <p id="outdated" hidden>
+          This data is older than usual, because a daily update is late or
+          failed.
+        </p>
+        <p id="error" role="alert" hidden></p>
+
+        <section aria-labelledby="bars-title">
+          <h2 id="bars-title">Views compared with normal</h2>
+          <fieldset id="rankings">
+            <legend>Rank by</legend>
+            <label
+              ><input type="radio" name="ranking" value="ratio" checked /> Ratio
+              to normal</label
+            >
+            <label
+              ><input type="radio" name="ranking" value="extra" /> Extra
+              views</label
+            >
+          </fieldset>
+          <p class="muted">
+            <span id="ranking-help"></span> Normal is the median of the previous
+            31 days, counting any day under 100 views as 100. Choose an article
+            to see its history.
+          </p>
+          <ol id="bars"></ol>
+        </section>
+
+        <section aria-labelledby="line-title">
+          <h2 id="line-title">Daily views</h2>
+          <p class="muted">
+            <span id="line-summary"></span>
+            <a id="article-link">Open the article</a>
+          </p>
+          <p id="summary"></p>
+          <div id="line-chart"></div>
+          <details>
+            <summary>Views for each day</summary>
+            <section
+              class="table-scroll"
+              tabindex="0"
+              aria-label="Views for each day"
+            >
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Day</th>
+                    <th scope="col">Views</th>
+                  </tr>
+                </thead>
+                <tbody id="line-table"></tbody>
+              </table>
+            </section>
+          </details>
+        </section>
+      </main>
+
+      <footer>
+        <p>
+          A gap means the article had fewer than 100 views that day. Some spikes
+          may come from bots that Wikimedia did not filter out.
+        </p>
+        <p>
+          Article summaries come from Wikipedia, under
+          <a
+            href="https://creativecommons.org/licenses/by-sa/4.0/"
+            target="_blank"
+            rel="noopener"
+            >CC BY-SA 4.0</a
+          >.
+        </p>
+        <p>
+          Data:
+          <a
+            href="https://dumps.wikimedia.org/other/pageview_complete/readme.html"
+            target="_blank"
+            rel="noopener"
+            >Wikimedia pageviews</a
+          >. Code:
+          <a
+            href="https://github.com/AksharGoyal/wiki-spikes"
+            target="_blank"
+            rel="noopener"
+            >wiki-spikes on GitHub</a
+          >.
+        </p>
+      </footer>
+    </div>
   </body>
 </html>

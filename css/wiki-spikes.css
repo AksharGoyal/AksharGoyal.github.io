@@ -1,0 +1,209 @@
+/* Chart page for wiki-spikes; loaded after tools.css */
+.tool {
+  --grid: color-mix(in srgb, var(--color-muted) 35%, transparent);
+}
+
+.tool main section {
+  padding-block: var(--space-4) 0;
+}
+
+.tool h2 {
+  margin-block-end: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+#line-title {
+  font-size: var(--text-md);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.tool .muted {
+  margin-block: var(--space-1) var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.muted strong {
+  color: var(--color-heading);
+}
+
+.tool footer p + p {
+  margin-block-start: var(--space-2);
+}
+
+#rankings {
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  font-size: var(--text-sm);
+}
+
+#rankings legend {
+  float: left;
+  margin-inline-end: var(--space-3);
+}
+
+/* Bars: one button per article */
+#bars {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#bars button {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  text-align: start;
+  color: var(--color-text);
+  background: none;
+}
+
+#bars button:hover,
+#bars button[aria-pressed="true"] {
+  background: var(--color-surface);
+}
+
+#bars [aria-pressed="true"] .title {
+  font-weight: 600;
+  color: var(--color-heading);
+}
+
+#bars .title {
+  overflow-wrap: anywhere;
+}
+
+#bars .track {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-inline-end: 3.5rem;
+}
+
+#bars .bar {
+  flex: none;
+  min-width: 2px;
+  height: 1rem;
+  background: var(--color-link);
+  border-radius: 0 4px 4px 0;
+}
+
+#bars .value {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Keeps room for three lines, so the chart moves less when the text arrives */
+#summary {
+  min-height: 5.1em;
+  font-size: var(--text-sm);
+}
+
+/* Line chart */
+#line-chart {
+  position: relative;
+  height: 240px;
+}
+
+#line-chart svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#line-chart text {
+  font-size: 12px;
+  fill: var(--color-muted);
+}
+
+#line-chart .grid {
+  stroke: var(--grid);
+}
+
+#line-chart .line {
+  fill: none;
+  stroke: var(--color-link);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#line-chart .dot {
+  fill: var(--color-link);
+  stroke: var(--color-bg);
+  stroke-width: 2;
+}
+
+#line-chart .tooltip {
+  position: absolute;
+  top: 0;
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  background: var(--color-surface);
+  border: 1px solid var(--grid);
+  border-radius: var(--radius);
+  pointer-events: none;
+}
+
+#line-chart .tooltip strong {
+  display: block;
+}
+
+/* Table of the same numbers */
+.tool details {
+  margin-block-start: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.tool summary {
+  width: fit-content;
+  color: var(--color-link);
+  cursor: pointer;
+}
+
+.tool :is(summary, .table-scroll):focus-visible {
+  outline: var(--line-width) solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.tool main .table-scroll {
+  max-height: 16.5rem;
+  padding: 0;
+  margin-block-start: var(--space-3);
+  overflow-y: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--grid);
+  border-radius: var(--radius);
+}
+
+.table-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table-scroll :is(th, td) {
+  padding: var(--space-2) var(--space-3);
+  text-align: start;
+}
+
+.table-scroll th {
+  position: sticky;
+  top: 0;
+  font-weight: 600;
+  color: var(--color-muted);
+  background: var(--color-surface);
+}
+
+.table-scroll :is(th, td):last-child {
+  text-align: end;
+}
+
+.table-scroll tbody tr {
+  border-block-start: 1px solid var(--grid);
+}
